@@ -4,7 +4,7 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-08
 
 Checked against the bank's Payments documentation (English and Georgian pages) and, for the three addresses, against the bank's sandbox: the old addresses answer `404 No service was found.`, the new ones answer from the service. Creating an order with delivery, discount, language, theme and an idempotency key was run on the sandbox as well (a repeated key returns the same order). A refund, an approval and a rejection of a paid sandbox order have not been run yet.
 
