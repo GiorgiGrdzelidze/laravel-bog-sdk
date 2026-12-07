@@ -33,28 +33,44 @@ final class HttpClient implements HttpClientContract
         return $this->request('get', $domain, $url, $query);
     }
 
-    /** {@inheritDoc} */
-    public function post(string $domain, string $url, array $body = []): array
+    /**
+     * {@inheritDoc}
+     *
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key. Authorization, Accept and Content-Type are set by the client and cannot be given here.
+     */
+    public function post(string $domain, string $url, array $body = [], array $headers = []): array
     {
-        return $this->request('post', $domain, $url, $body);
+        return $this->request('post', $domain, $url, $body, $headers);
     }
 
-    /** {@inheritDoc} */
-    public function put(string $domain, string $url, array $body = []): array
+    /**
+     * {@inheritDoc}
+     *
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key. Authorization, Accept and Content-Type are set by the client and cannot be given here.
+     */
+    public function put(string $domain, string $url, array $body = [], array $headers = []): array
     {
-        return $this->request('put', $domain, $url, $body);
+        return $this->request('put', $domain, $url, $body, $headers);
     }
 
-    /** {@inheritDoc} */
-    public function patch(string $domain, string $url, array $body = []): array
+    /**
+     * {@inheritDoc}
+     *
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key. Authorization, Accept and Content-Type are set by the client and cannot be given here.
+     */
+    public function patch(string $domain, string $url, array $body = [], array $headers = []): array
     {
-        return $this->request('patch', $domain, $url, $body);
+        return $this->request('patch', $domain, $url, $body, $headers);
     }
 
-    /** {@inheritDoc} */
-    public function delete(string $domain, string $url, array $body = []): array
+    /**
+     * {@inheritDoc}
+     *
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key. Authorization, Accept and Content-Type are set by the client and cannot be given here.
+     */
+    public function delete(string $domain, string $url, array $body = [], array $headers = []): array
     {
-        return $this->request('delete', $domain, $url, $body);
+        return $this->request('delete', $domain, $url, $body, $headers);
     }
 
     /** {@inheritDoc} */
@@ -80,19 +96,20 @@ final class HttpClient implements HttpClientContract
      * Send an authenticated request, retry once on 401, and return parsed JSON.
      *
      * @param  array<string, mixed>  $data
+     * @param  array<string, string>  $headers
      * @return array<string, mixed>
      *
      * @throws BogHttpException
      */
-    private function request(string $method, string $domain, string $url, array $data = []): array
+    private function request(string $method, string $domain, string $url, array $data = [], array $headers = []): array
     {
         $token = $this->tokens->for($domain);
-        $response = $this->send($method, $token, $url, $data);
+        $response = $this->send($method, $token, $url, $data, $headers);
 
         if ($response->status() === 401) {
             $this->tokens->forget($domain);
             $token = $this->tokens->for($domain);
-            $response = $this->send($method, $token, $url, $data);
+            $response = $this->send($method, $token, $url, $data, $headers);
         }
 
         if ($response->failed()) {
@@ -108,10 +125,28 @@ final class HttpClient implements HttpClientContract
      * Execute the raw HTTP request using Laravel's HTTP client.
      *
      * @param  array<string, mixed>  $data
+     * @param  array<string, string>  $headers
      */
-    private function send(string $method, string $token, string $url, array $data): Response
+    private function send(string $method, string $token, string $url, array $data, array $headers = []): Response
     {
         $pending = $this->pending($token, idempotent: $method === 'get');
+
+        // the token and the JSON content headers are the client's own: an extra header of the same name would go out twice
+        $headers = array_filter(
+            $headers,
+            static fn (string $name): bool => ! in_array(strtolower($name), ['authorization', 'accept', 'content-type'], true),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        if ($headers !== []) {
+            $pending = $pending->withHeaders($headers);
+        }
+
+        // an empty array would be encoded as the JSON list "[]", which the bank does not read as "no fields";
+        // a DELETE without fields has no body and stays so
+        if (in_array($method, ['post', 'put', 'patch'], true) && $data === []) {
+            return $pending->withBody('{}', 'application/json')->send(strtoupper($method), $url);
+        }
 
         return match ($method) {
             'get' => $pending->get($url, $data),

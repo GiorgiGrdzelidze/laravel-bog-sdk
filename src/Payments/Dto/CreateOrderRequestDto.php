@@ -17,6 +17,8 @@ final readonly class CreateOrderRequestDto
      * @param  bool  $saveCard  Whether to save the card for future charges.
      * @param  string|null  $saveCardToDate  Card save expiry date (MM/YY format).
      * @param  array<string, mixed>|null  $config  Additional configuration options.
+     * @param  float|null  $deliveryAmount  Delivery cost (purchase_units.delivery.amount).
+     * @param  float|null  $totalDiscountAmount  Amount taken off by discounts (purchase_units.total_discount_amount).
      */
     public function __construct(
         public string $callbackUrl,
@@ -33,6 +35,8 @@ final readonly class CreateOrderRequestDto
         public bool $saveCard = false,
         public ?string $saveCardToDate = null,
         public ?array $config = null,
+        public ?float $deliveryAmount = null,
+        public ?float $totalDiscountAmount = null,
     ) {}
 
     /**
@@ -57,6 +61,14 @@ final readonly class CreateOrderRequestDto
             'ttl' => $this->ttl,
             'capture' => $this->capture,
         ];
+
+        if ($this->deliveryAmount !== null) {
+            $data['purchase_units']['delivery'] = ['amount' => $this->deliveryAmount];
+        }
+
+        if ($this->totalDiscountAmount !== null) {
+            $data['purchase_units']['total_discount_amount'] = $this->totalDiscountAmount;
+        }
 
         if ($this->successUrl !== null || $this->failUrl !== null) {
             $data['redirect_urls'] = array_filter([

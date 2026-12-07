@@ -4,6 +4,36 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Checked against the bank's Payments documentation (English and Georgian pages) and, for the three addresses, against the bank's sandbox: the old addresses answer `404 No service was found.`, the new ones answer from the service. Creating an order with delivery, discount, language, theme and an idempotency key was run on the sandbox as well (a repeated key returns the same order). A refund, an approval and a rejection of a paid sandbox order have not been run yet.
+
+### Fixed
+- **Refund**: `orders()->refund()` posted to `/services/orders/refund/{id}`, an address the Payments API does not have. It now posts to `/payment/refund/{order_id}`.
+- **Pre-authorization**: `orders()->confirm()` and `orders()->cancel()` posted to `/services/orders/{id}/confirm` and `/services/orders/{id}/cancel`. They now post to `/payment/authorization/approve/{order_id}` and `/payment/authorization/cancel/{order_id}`. `cancel()` rejects a pre-authorization in full; it was never a way to cancel an ordinary order.
+- **Empty request body**: a call without fields (a full refund, a full confirmation, a rejection without description) was sent with the JSON body `[]`, which the bank answers with `400 Error during request`. Every `POST`, `PUT` and `PATCH` without fields now sends `{}`; a `DELETE` without fields has no body, as before. Seen on the sandbox: on the same order `[]` gets `Error during request`, `{}` gets the order's own answer.
+- `OrderStatus` lacked `refund_requested` and `PaymentMethod` lacked `bog_loan`, so `::from()` threw on values the bank sends. `PaymentMethod` also gains `gift_card`, which an order request may list.
+
+### Added
+- `idempotencyKey` on `orders()->create()`, `refund()`, `cancel()` and `confirm()`, sent as the `Idempotency-Key` header and kept on the retry after an expired token.
+- `language` and `theme` on `orders()->create()` (`Accept-Language`, `Theme` headers).
+- `description` on `orders()->cancel()` and `orders()->confirm()`.
+- `CreateOrderRequestDto::$deliveryAmount` and `$totalDiscountAmount`, sent as `purchase_units.delivery.amount` and `purchase_units.total_discount_amount`.
+- `HttpClient::post()`, `put()`, `patch()` and `delete()` take an optional array of request headers. `Authorization`, `Accept` and `Content-Type` stay the client's own and are ignored there. `HttpClientContract` is unchanged.
+- An empty string given as `idempotencyKey`, `language` or `theme` is treated as not given.
+
+- `PaymentResponseCode` (100–112, 122, 123, 199, 200) and `ActionResponseCode` (161–169, 179): the bank's response codes with its own wording in English and Georgian, `description('en'|'ka')`, `fromCode()` for a code as the bank sends it (a string of digits) and `PaymentResponseCode::isSuccessful()`.
+- `OrderDetailsDto` and `OrderCallbackDto` expose `code`, `codeDescription`, `rejectReason`, `transactionId`, `authCode`, `cardType`, `paymentOption`, `capture` and `actions`, and `responseCode()` gives the code as a `PaymentResponseCode`.
+
+### Upgrading
+- An `OrderDetailsDto` or `OrderCallbackDto` serialized by an earlier version (in a queued job or a cache) does not have the new properties: reading one of them, or calling `responseCode()`, fails on such an object. Let queued jobs that carry these objects finish, or clear them, before upgrading.
+
+### Deprecated
+- `BogPaymentResponseCode`: its codes and names do not match the bank's list (107 is insufficient funds, not fraud; 112 a general error; 200 a successful pre-authorization). It is kept so existing code loads; use `PaymentResponseCode` and `ActionResponseCode`.
+
+### Changed
+- `orders()->cancel()`: the second argument is now `description`. `orders()->confirm()`: `description` comes after `amount`. Calls that passed only the order id, or the id and an amount, work as before.
+
 ## [1.1.0] - 2026-10-16
 
 Verified against the live Bonline API (a full year's statement, today's activities and balances).

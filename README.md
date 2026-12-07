@@ -380,7 +380,21 @@ $details->paymentMethod;   // "card"
 $details->cardMask;        // "4***1234"
 $details->rrn;             // retrieval reference number
 $details->externalOrderId; // "ORDER-001"
+
+// why a payment was declined
+$details->code;                             // "107"
+$details->responseCode();                   // PaymentResponseCode::INSUFFICIENT_FUNDS, or null for a code the bank does not list
+$details->responseCode()?->description('ka'); // the bank's own wording, 'en' or 'ka'
+$details->rejectReason;                     // "expiration", "unknown" or the code's description
+
+$details->transactionId;   // the bank's transaction id
+$details->authCode;        // authorization code, as on the settlement statement
+$details->cardType;        // "visa", "mc", "amex"
+$details->refundAmount;    // what has been refunded so far
+$details->actions;         // refunds and pre-authorization steps, each with action, status, code, amount
 ```
+
+The callback object (`verifyCallback()`) has `code`, `responseCode()`, `codeDescription`, `rejectReason`, `transactionId`, `authCode`, `cardType`, `paymentOption`, `capture` and `actions` too. It has no `paymentMethod`, `cardMask`, `rrn` or `refundAmount`: read those from `$callback->rawData` or from the order details.
 
 ### ↩️ Refund / ❌ Cancel / ✅ Confirm Pre-auth
 
@@ -391,11 +405,47 @@ Bog::payments()->orders()->refund($orderId);
 // Partial refund
 Bog::payments()->orders()->refund($orderId, amount: 10.00);
 
-// Cancel (before completion)
-Bog::payments()->orders()->cancel($orderId);
+// Reject a pre-authorization (capture = manual): the blocked amount is released in full
+Bog::payments()->orders()->cancel($orderId, description: 'Out of stock');
 
-// Confirm pre-auth (capture = manual)
-Bog::payments()->orders()->confirm($orderId, amount: 49.99);
+// Confirm a pre-authorization, in full or in part
+Bog::payments()->orders()->confirm($orderId);
+Bog::payments()->orders()->confirm($orderId, amount: 49.99, description: 'Shipped in part');
+```
+
+Each of these answers with `key`, `message` and `action_id`: the bank has received the request. The outcome comes with the callback and in the order details.
+
+### 🔑 Idempotency key, language and theme
+
+`create()`, `refund()`, `cancel()` and `confirm()` take an optional `idempotencyKey` (UUID v4). A request repeated with the same key is not carried out twice, so it is safe to send again after a timeout:
+
+```php
+use Illuminate\Support\Str;
+
+// make the key once, store it with your own record, and send the stored key on every attempt
+$payment->idempotency_key ??= (string) Str::uuid();
+$payment->save();
+
+$order = Bog::payments()->orders()->create($request, idempotencyKey: $payment->idempotency_key, language: 'en', theme: 'dark');
+
+// the same for a refund: one stored key per refund you mean to make
+Bog::payments()->orders()->refund($orderId, amount: 10.00, idempotencyKey: $refund->idempotency_key);
+```
+
+A key made at the call site (`Str::uuid()` inside the call) protects nothing: a retried job would send a new key, and a partial refund would be made twice.
+
+`language` is `ka` (the bank's default) or `en`; `theme` is `light` (default) or `dark`.
+
+### 🚚 Delivery and discounts
+
+```php
+new CreateOrderRequestDto(
+    // ...
+    totalAmount: 55.00,          // the full amount the customer pays
+    basket: [new BasketItemDto('SKU-001', 'Product name', quantity: 1, unitPrice: 60.00)],
+    deliveryAmount: 5.00,        // purchase_units.delivery.amount
+    totalDiscountAmount: 10.00,  // purchase_units.total_discount_amount
+);
 ```
 
 ### 💾 Saved Card Charges
@@ -653,7 +703,8 @@ $result->confidence; // "HIGH"
 The SDK ships with typed enums for all known API codes:
 
 ```php
-use GiorgiGrdzelidze\BogSdk\Payments\Enums\BogPaymentResponseCode;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentResponseCode;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionResponseCode;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\OrderStatus;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentMethod;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\CaptureMethod;
@@ -662,9 +713,17 @@ use GiorgiGrdzelidze\BogSdk\Bonline\Enums\BonlineResultCode;
 use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
 use GiorgiGrdzelidze\BogSdk\Support\CurrencyCode;
 
-// Each enum has a description() method 📖
-BogPaymentResponseCode::REJECTED_INSUFFICIENT_FUNDS->description();
-// "Insufficient funds"
+// The response codes carry the bank's own wording, in English and Georgian 📖
+PaymentResponseCode::INSUFFICIENT_FUNDS->value;             // 107
+PaymentResponseCode::INSUFFICIENT_FUNDS->description();     // "Payment declined due to insufficient funds in the account"
+PaymentResponseCode::INSUFFICIENT_FUNDS->description('ka'); // "გადახდა უარყოფილია ანგარიშზე არასაკმარისი თანხის გამო"
+PaymentResponseCode::from(100)->isSuccessful();             // true (100 payment, 200 pre-authorization)
+
+ActionResponseCode::from(162)->description(); // a refund's outcome: "The card issuing bank declined the refund."
+
+// the bank sends codes as strings: fromCode() takes a string of digits or an integer, and gives null for anything else
+PaymentResponseCode::fromCode($details->code);
+ActionResponseCode::fromCode($details->actions[0]['code'] ?? null);
 
 OrderStatus::COMPLETED->value; // "completed"
 PaymentMethod::CARD->value;    // "card"
@@ -794,7 +853,7 @@ src/
 ├── 💳 Payments/
 │   ├── Dto/                         — BasketItem, Buyer, CreateOrderRequest/Response, OrderDetails, OrderCallback, SplitAccount
 │   ├── Endpoints/                   — Orders, CardCharges, SplitPayment, ApplePay, GooglePay
-│   ├── Enums/                       — BogPaymentResponseCode, OrderStatus, PaymentMethod, CaptureMethod
+│   ├── Enums/                       — PaymentResponseCode, ActionResponseCode, OrderStatus, PaymentMethod, CaptureMethod
 │   └── PaymentsClient.php           — Endpoint orchestrator + callback verification
 ├── 🛠️ Support/
 │   ├── CurrencyCode.php             — Currency enum (GEL, USD, EUR, GBP)
