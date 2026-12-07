@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Payments\Enums;
 
+/**
+ * @deprecated These codes and names do not match the bank's list. Use PaymentResponseCode and ActionResponseCode.
+ */
 enum BogPaymentResponseCode: int
 {
     case SUCCESS = 100;

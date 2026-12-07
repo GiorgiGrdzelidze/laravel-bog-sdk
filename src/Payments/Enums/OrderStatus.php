@@ -10,6 +10,7 @@ enum OrderStatus: string
     case PROCESSING = 'processing';
     case COMPLETED = 'completed';
     case REJECTED = 'rejected';
+    case REFUND_REQUESTED = 'refund_requested';
     case REFUNDED = 'refunded';
     case REFUNDED_PARTIALLY = 'refunded_partially';
     case AUTH_REQUESTED = 'auth_requested';

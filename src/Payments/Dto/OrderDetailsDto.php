@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Payments\Dto;
 
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentResponseCode;
+
 /**
  * Order details DTO with payment status, amount, and card info.
  *
@@ -25,6 +27,16 @@ final readonly class OrderDetailsDto
         public ?float $requestAmount = null,
         public ?float $transferAmount = null,
         public ?float $refundAmount = null,
+        public ?string $code = null,
+        public ?string $codeDescription = null,
+        public ?string $rejectReason = null,
+        public ?string $transactionId = null,
+        public ?string $authCode = null,
+        public ?string $cardType = null,
+        public ?string $paymentOption = null,
+        public ?string $capture = null,
+        /** @var list<array<string, mixed>> */
+        public array $actions = [],
     ) {}
 
     /**
@@ -55,7 +67,29 @@ final readonly class OrderDetailsDto
             requestAmount: $requestAmount,
             transferAmount: $transferAmount,
             refundAmount: $refundAmount,
+            code: self::text($paymentDetail['code'] ?? null),
+            codeDescription: self::text($paymentDetail['code_description'] ?? null),
+            rejectReason: self::text($body['reject_reason'] ?? null),
+            transactionId: self::text($paymentDetail['transaction_id'] ?? null),
+            authCode: self::text($paymentDetail['auth_code'] ?? null),
+            cardType: self::text($paymentDetail['card_type'] ?? null),
+            paymentOption: self::text($paymentDetail['payment_option'] ?? null),
+            capture: self::text($body['capture'] ?? null),
+            actions: array_values(array_filter(is_array($body['actions'] ?? null) ? $body['actions'] : [], 'is_array')),
         );
+    }
+
+    /**
+     * The payment response code as the bank lists it, or null when there is none or it is not a listed one.
+     */
+    public function responseCode(): ?PaymentResponseCode
+    {
+        return PaymentResponseCode::fromCode($this->code);
+    }
+
+    private static function text(mixed $value): ?string
+    {
+        return is_scalar($value) && (string) $value !== '' ? (string) $value : null;
     }
 
     /**
