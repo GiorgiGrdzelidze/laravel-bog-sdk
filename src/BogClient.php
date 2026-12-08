@@ -66,7 +66,10 @@ final class BogClient
             $this->http,
             rtrim((string) ($this->config['payments']['base_url'] ?? ''), '/'),
             new SignatureVerifier(
-                (string) ($this->config['payments']['callback_public_key_path'] ?? ''),
+                ($this->config['payments']['callback_public_key_path'] ?? null) ?: null,
+                // the key goes by the host really talked to, whatever the env setting says:
+                // a sandbox-signed callback must never pass where the live API is used
+                str_contains(strtolower((string) parse_url((string) ($this->config['payments']['base_url'] ?? ''), PHP_URL_HOST)), 'sandbox'),
             ),
         );
     }

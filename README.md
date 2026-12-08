@@ -46,11 +46,7 @@ The service provider is auto-discovered. To publish the config file:
 php artisan vendor:publish --tag=bog-sdk-config
 ```
 
-To publish the BOG Payments callback public key (for signature verification):
-
-```bash
-php artisan vendor:publish --tag=bog-sdk-keys
-```
+The public keys Bank of Georgia signs its Payments callbacks with ship with the SDK, the live one and the sandbox one; nothing has to be published. To check callbacks against a key file of your own, set `BOG_PAYMENTS_CALLBACK_KEY_PATH`.
 
 ## ⚙️ Configuration
 
@@ -501,7 +497,7 @@ $callback->requestAmount;   // amount originally requested
 $callback->event;           // "order_payment"
 ```
 
-> 🔑 Publish the BOG callback public key first: `php artisan vendor:publish --tag=bog-sdk-keys`
+> 🔑 The signature is checked against the bank's public key shipped with the SDK. The bank's two environments sign with different keys: the SDK takes the sandbox key when the host of the Payments API in use contains `sandbox` (as `BOG_PAYMENTS_ENV=sandbox` sets it; a host pinned with `BOG_PAYMENTS_BASE_URL` decides the same way), the live key otherwise. `BOG_PAYMENTS_CALLBACK_KEY_PATH` points to a key file of your own instead.
 
 ---
 
@@ -858,6 +854,7 @@ src/
 ├── 🛠️ Support/
 │   ├── CurrencyCode.php             — Currency enum (GEL, USD, EUR, GBP)
 │   ├── InstallmentRules.php         — Installment validation constants
+│   ├── BogPublicKeys.php            — The bank's callback public keys, live and sandbox
 │   └── SignatureVerifier.php        — RSA SHA256 callback signature verification
 ├── BogClient.php                    — Main client (bonline, payments, billing, ipay, installment, bogId, openBanking)
 ├── BogSdkServiceProvider.php        — Auto-discovery, config, singletons

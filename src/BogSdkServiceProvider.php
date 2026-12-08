@@ -15,7 +15,7 @@ use Illuminate\Support\ServiceProvider;
  * Laravel service provider for the BOG SDK.
  *
  * Registers singletons for TokenManager, HttpClient, and BogClient,
- * and publishes config and key files.
+ * and publishes the config file.
  */
 final class BogSdkServiceProvider extends ServiceProvider
 {
@@ -56,7 +56,7 @@ final class BogSdkServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap SDK services (publish config, keys, and console commands).
+     * Bootstrap SDK services (publish the config file and register console commands).
      */
     public function boot(): void
     {
@@ -64,10 +64,6 @@ final class BogSdkServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../config/bog-sdk.php' => config_path('bog-sdk.php'),
             ], 'bog-sdk-config');
-
-            $this->publishes([
-                __DIR__.'/../resources/keys/bog-payments-callback.pem' => storage_path('app/bog-sdk/bog-payments-callback.pem'),
-            ], 'bog-sdk-keys');
 
             $this->commands([
                 PublishAppleDomainAssociationCommand::class,

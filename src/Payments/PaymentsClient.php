@@ -82,7 +82,7 @@ final class PaymentsClient
      * Verify a BOG callback signature and return the parsed callback DTO.
      *
      * @param  string  $rawBody  The raw request body from the callback.
-     * @param  string  $signatureHeader  The X-Signature header value (base64-encoded).
+     * @param  string  $signatureHeader  The Callback-Signature header value (base64-encoded).
      *
      * @throws BogInvalidSignatureException If the signature is invalid or body is not JSON.
      */

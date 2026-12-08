@@ -4,6 +4,28 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-08
+
+### Fixed
+- **Callback signature key**: the file published by `vendor:publish --tag=bog-sdk-keys` was a placeholder, not the bank's public key, so `verifyCallback()` threw `BogConfigurationException` for every callback until the file was replaced by hand. The bank's public keys, as printed in its documentation, now ship inside the SDK and are used when no key file is configured.
+- **Sandbox callbacks**: the bank's sandbox signs with a key of its own. The SDK now takes the sandbox key when the host of the Payments API in use contains `sandbox` (as `BOG_PAYMENTS_ENV=sandbox` sets it), the live key otherwise; before, one key path served both. The key goes by the host, not by the env word, so a sandbox-signed callback is never accepted where the live API is used.
+- A directory or an unreadable file at the key path is reported as `BogConfigurationException`, not as a PHP error.
+- `verifyCallback()`'s docblock named the header `X-Signature`; the bank sends `Callback-Signature`.
+
+### Added
+- `Support\BogPublicKeys` with the two keys.
+- `SignatureVerifier::publicKeyPem()`: the key in use, the public part only.
+
+### Changed
+- `bog-sdk.payments.callback_public_key_path` has no default any more (`BOG_PAYMENTS_CALLBACK_KEY_PATH`, empty unless you set it). A key file of your own at a path you set is still used.
+- The `bog-sdk-keys` publish tag is gone: there is nothing to publish. A deploy script that still calls it gets "No publishable resources" and goes on.
+- `SignatureVerifier::__construct()` takes an optional key path and a sandbox flag.
+
+### Upgrading
+- Nothing to do if you never published the config file: the shipped key is used, and the placeholder an earlier version put in `storage/app/bog-sdk/` is ignored (you may delete it).
+- If you published `config/bog-sdk.php` earlier, it still names the old default key path. With no file there, or with the placeholder there, the shipped key is used. Best remove the default from your copy: `'callback_public_key_path' => env('BOG_PAYMENTS_CALLBACK_KEY_PATH'),`.
+- If you placed the bank's real key at the old default path by hand and did not publish the config file, that file is no longer read; the shipped key is the same one. To keep using a file of your own, point `BOG_PAYMENTS_CALLBACK_KEY_PATH` at it.
+
 ## [1.2.0] - 2026-12-08
 
 Checked against the bank's Payments documentation (English and Georgian pages) and, for the three addresses, against the bank's sandbox: the old addresses answer `404 No service was found.`, the new ones answer from the service. Creating an order with delivery, discount, language, theme and an idempotency key was run on the sandbox as well (a repeated key returns the same order). A refund, an approval and a rejection of a paid sandbox order have not been run yet.
