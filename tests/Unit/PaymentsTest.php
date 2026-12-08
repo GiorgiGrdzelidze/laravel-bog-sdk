@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
 use GiorgiGrdzelidze\BogSdk\BogClient;
+use GiorgiGrdzelidze\BogSdk\BogSdkServiceProvider;
+use GiorgiGrdzelidze\BogSdk\Exceptions\BogInvalidSignatureException;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\BasketItemDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\BuyerDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\CreateOrderRequestDto;
@@ -13,8 +15,11 @@ use GiorgiGrdzelidze\BogSdk\Payments\Dto\OrderCallbackDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\OrderDetailsDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\SplitAccountDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentResponseCode;
+use GiorgiGrdzelidze\BogSdk\Payments\PaymentsClient;
+use GiorgiGrdzelidze\BogSdk\Support\BogPublicKeys;
 use GiorgiGrdzelidze\BogSdk\Tests\TestCase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\ServiceProvider;
 
 final class PaymentsTest extends TestCase
 {
@@ -641,5 +646,80 @@ final class PaymentsTest extends TestCase
         $this->assertSame(PaymentResponseCode::SUCCESSFUL_PAYMENT, $callback->responseCode());
         $this->assertSame('visa', $callback->cardType);
         $this->assertSame([], $callback->actions);
+    }
+
+    public function test_the_client_checks_callbacks_against_the_key_of_the_host_it_talks_to(): void
+    {
+        $pem = function (): string {
+            $this->app->forgetInstance(BogClient::class);
+            $verifier = (new \ReflectionProperty(PaymentsClient::class, 'signatureVerifier'))->getValue($this->app->make(BogClient::class)->payments());
+
+            return $verifier->publicKeyPem();
+        };
+        $config = $this->app['config'];
+        $config->set('bog-sdk.payments.callback_public_key_path', null);
+
+        foreach ([
+            ['https://api.bog.ge/payments/v1', 'live', BogPublicKeys::PAYMENTS_LIVE],
+            ['https://api-sandbox.bog.ge/payments/v1', 'sandbox', BogPublicKeys::PAYMENTS_SANDBOX],
+            // hosts pinned by hand: the host decides, never the env word
+            ['https://api-sandbox.bog.ge/payments/v1', 'live', BogPublicKeys::PAYMENTS_SANDBOX],
+            ['https://API-SANDBOX.BOG.GE/payments/v1', 'live', BogPublicKeys::PAYMENTS_SANDBOX],
+            // no scheme, no host to read: never the sandbox key by guess
+            ['api-sandbox.bog.ge/payments/v1', 'sandbox', BogPublicKeys::PAYMENTS_LIVE],
+            ['https://api.bog.ge/payments/v1', 'sandbox', BogPublicKeys::PAYMENTS_LIVE],
+            ['https://api.bog.ge/payments/v1?via=sandbox', 'live', BogPublicKeys::PAYMENTS_LIVE],
+            ['', 'sandbox', BogPublicKeys::PAYMENTS_LIVE],
+        ] as [$url, $env, $expected]) {
+            $config->set('bog-sdk.payments.base_url', $url);
+            $config->set('bog-sdk.payments.env', $env);
+
+            $this->assertSame($expected, $pem(), $url.' / '.$env);
+        }
+
+        $own = sys_get_temp_dir().'/bog-own-key-'.uniqid();
+        $mine = openssl_pkey_get_details(openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]))['key'];
+        file_put_contents($own, $mine);
+        $config->set('bog-sdk.payments.callback_public_key_path', $own);
+        $used = $pem();
+        @unlink($own);
+
+        $this->assertSame(trim($mine), $used);
+    }
+
+    public function test_a_sandbox_setup_as_the_config_derives_it_uses_the_sandbox_key(): void
+    {
+        $previous = getenv('BOG_PAYMENTS_ENV');
+        putenv('BOG_PAYMENTS_ENV=sandbox');
+        $_ENV['BOG_PAYMENTS_ENV'] = $_SERVER['BOG_PAYMENTS_ENV'] = 'sandbox';
+        try {
+            $config = require __DIR__.'/../../config/bog-sdk.php';
+        } finally {
+            $previous === false ? putenv('BOG_PAYMENTS_ENV') : putenv('BOG_PAYMENTS_ENV='.$previous);
+            unset($_ENV['BOG_PAYMENTS_ENV'], $_SERVER['BOG_PAYMENTS_ENV']);
+        }
+
+        $this->assertStringContainsString('sandbox', (string) parse_url($config['payments']['base_url'], PHP_URL_HOST));
+
+        $this->app['config']->set('bog-sdk.payments', array_merge($config['payments'], ['callback_public_key_path' => null]));
+        $this->app->forgetInstance(BogClient::class);
+        $verifier = (new \ReflectionProperty(PaymentsClient::class, 'signatureVerifier'))->getValue($this->app->make(BogClient::class)->payments());
+
+        $this->assertSame(BogPublicKeys::PAYMENTS_SANDBOX, $verifier->publicKeyPem());
+    }
+
+    public function test_there_is_no_key_file_left_to_publish(): void
+    {
+        $this->assertSame([], ServiceProvider::pathsToPublish(BogSdkServiceProvider::class, 'bog-sdk-keys'));
+        $this->assertNotSame([], ServiceProvider::pathsToPublish(BogSdkServiceProvider::class, 'bog-sdk-config'));
+    }
+
+    public function test_a_callback_signed_by_someone_else_is_refused_with_the_shipped_key(): void
+    {
+        $this->app['config']->set('bog-sdk.payments.callback_public_key_path', null);
+        $this->app->forgetInstance(BogClient::class);
+
+        $this->expectException(BogInvalidSignatureException::class);
+        $this->app->make(BogClient::class)->payments()->verifyCallback('{"event":"order_payment","body":{"order_id":"x"}}', base64_encode('forged'));
     }
 }

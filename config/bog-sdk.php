@@ -40,7 +40,10 @@ return [
             : 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
         'client_id' => env('BOG_PAYMENTS_CLIENT_ID'),
         'client_secret' => env('BOG_PAYMENTS_CLIENT_SECRET'),
-        'callback_public_key_path' => env('BOG_PAYMENTS_CALLBACK_KEY_PATH', storage_path('app/bog-sdk/bog-payments-callback.pem')),
+        // A key file of your own. Left empty, the bank's public key shipped with the SDK is used: the sandbox one when
+        // the host of base_url above contains "sandbox" (as BOG_PAYMENTS_ENV=sandbox sets it), the live one otherwise.
+        // The bank's two environments sign with different keys.
+        'callback_public_key_path' => env('BOG_PAYMENTS_CALLBACK_KEY_PATH'),
     ],
 
     'billing' => [

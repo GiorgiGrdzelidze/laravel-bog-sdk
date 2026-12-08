@@ -12,9 +12,48 @@ use GiorgiGrdzelidze\BogSdk\Exceptions\BogInvalidSignatureException;
  */
 final class SignatureVerifier
 {
+    /** text of the file versions before 1.3.0 published in place of a key */
+    private const PLACEHOLDER = 'REPLACE_WITH_ACTUAL';
+
+    /** where versions before 1.3.0 looked for the key by default; a config file published then still names it */
+    private const LEGACY_DEFAULT_PATH = 'app/bog-sdk/bog-payments-callback.pem';
+
+    /**
+     * @param  string|null  $publicKeyPath  A key file of your own. Without one the bank's key shipped with the SDK is used.
+     * @param  bool  $sandbox  Whether callbacks come from the bank's sandbox, which signs with a key of its own.
+     */
     public function __construct(
-        private readonly string $publicKeyPath,
+        private readonly ?string $publicKeyPath = null,
+        private readonly bool $sandbox = false,
     ) {}
+
+    /**
+     * The public key callbacks are checked against, in PEM form. Never more than the public part of a key file.
+     *
+     * @throws BogConfigurationException
+     */
+    public function publicKeyPem(): string
+    {
+        $pem = $this->ownKeyFile();
+
+        if ($pem === null) {
+            return BogPublicKeys::payments($this->sandbox);
+        }
+
+        $key = openssl_pkey_get_public($pem);
+
+        if ($key === false) {
+            // the placeholder earlier versions published holds no key: the bank's own is used
+            if (str_contains($pem, self::PLACEHOLDER)) {
+                return BogPublicKeys::payments($this->sandbox);
+            }
+
+            throw new BogConfigurationException("Invalid BOG payments callback public key at: {$this->publicKeyPath}. Remove BOG_PAYMENTS_CALLBACK_KEY_PATH to use the key shipped with the SDK.");
+        }
+
+        // without the trailing line break, like the shipped keys
+        return trim((string) (openssl_pkey_get_details($key)['key'] ?? ''));
+    }
 
     /**
      * Verify a callback signature against the raw request body.
@@ -49,27 +88,46 @@ final class SignatureVerifier
     }
 
     /**
-     * Load the BOG public key from the configured PEM file.
+     * The content of the user's own key file, or null when the shipped key is to be used.
      *
      * @throws BogConfigurationException
      */
+    private function ownKeyFile(): ?string
+    {
+        $path = $this->publicKeyPath;
+
+        if ($path === null || $path === '') {
+            return null;
+        }
+
+        if (! file_exists($path)) {
+            // a config file published before 1.3.0 still names the old default place: nothing was ever put there
+            if (str_ends_with(str_replace('\\', '/', $path), '/'.self::LEGACY_DEFAULT_PATH)) {
+                return null;
+            }
+
+            throw new BogConfigurationException("BOG payments callback public key not found at: {$path}. Remove BOG_PAYMENTS_CALLBACK_KEY_PATH to use the key shipped with the SDK.");
+        }
+
+        if (! is_file($path) || ! is_readable($path)) {
+            throw new BogConfigurationException("BOG payments callback public key at {$path} is not a readable file.");
+        }
+
+        $pem = file_get_contents($path);
+
+        if ($pem === false) {
+            throw new BogConfigurationException("Could not read public key at: {$path}");
+        }
+
+        return $pem;
+    }
+
     private function loadPublicKey(): \OpenSSLAsymmetricKey
     {
-        if (! file_exists($this->publicKeyPath)) {
-            throw new BogConfigurationException(
-                "BOG payments callback public key not found at: {$this->publicKeyPath}. "
-                .'Run: php artisan vendor:publish --tag=bog-sdk-keys'
-            );
-        }
+        $key = openssl_pkey_get_public($this->publicKeyPem());
 
-        $pem = file_get_contents($this->publicKeyPath);
-        if ($pem === false) {
-            throw new BogConfigurationException("Could not read public key at: {$this->publicKeyPath}");
-        }
-
-        $key = openssl_pkey_get_public($pem);
         if ($key === false) {
-            throw new BogConfigurationException("Invalid public key at: {$this->publicKeyPath}");
+            throw new BogConfigurationException('Invalid BOG payments callback public key'.($this->publicKeyPath ? " at: {$this->publicKeyPath}" : '.'));
         }
 
         return $key;
