@@ -180,7 +180,7 @@ final class HttpClient implements HttpClientContract
             $request = $request->retry(
                 (int) ($httpConfig['retry_times'] ?? 2),
                 (int) ($httpConfig['retry_sleep_ms'] ?? 250),
-                when: static fn (\Throwable $exception): bool => $exception instanceof ConnectionException,
+                when: static fn (?\Throwable $exception): bool => $exception instanceof ConnectionException,
                 throw: false,
             );
         }

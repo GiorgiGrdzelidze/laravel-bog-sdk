@@ -21,6 +21,8 @@ final class OpenBankingClient
 
     /**
      * Get the identity verification client.
+     *
+     * @deprecated since 1.4.0: see IdentityClient.
      */
     public function identity(): IdentityClient
     {

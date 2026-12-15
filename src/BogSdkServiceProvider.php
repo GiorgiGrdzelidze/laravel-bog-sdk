@@ -11,6 +11,7 @@ use GiorgiGrdzelidze\BogSdk\Console\PublishAppleDomainAssociationCommand;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Env;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -33,6 +34,11 @@ final class BogSdkServiceProvider extends ServiceProvider
         $bonline = config('bog-sdk.bonline');
         if (is_array($bonline) && ! array_key_exists('connections', $bonline)) {
             config(['bog-sdk.bonline.connections' => BonlineConnections::fromEnvironment()]);
+        }
+        // the same for the Apple Pay file's path, which a config file published before 1.4.0 has no key for
+        $openBanking = config('bog-sdk.open_banking');
+        if (is_array($openBanking) && ! array_key_exists('apple_pay_domain_association_source', $openBanking)) {
+            config(['bog-sdk.open_banking.apple_pay_domain_association_source' => Env::get('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH')]);
         }
 
         $this->app->singleton(TokenManager::class, function ($app): TokenManager {

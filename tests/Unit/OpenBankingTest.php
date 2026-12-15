@@ -22,8 +22,8 @@ final class OpenBankingTest extends TestCase
             ]),
             'api-test.bog.ge/identity/v1/assurance' => Http::response([
                 'verified' => true,
-                'first_name' => 'Giorgi',
-                'last_name' => 'Grdzelidze',
+                'first_name' => 'Test',
+                'last_name' => 'Buyer',
                 'confidence' => 'HIGH',
             ]),
         ]);
@@ -40,7 +40,7 @@ final class OpenBankingTest extends TestCase
 
         $this->assertInstanceOf(IdentityAssuranceDto::class, $result);
         $this->assertTrue($result->verified);
-        $this->assertSame('Giorgi', $result->firstName);
+        $this->assertSame('Test', $result->firstName);
         $this->assertSame('HIGH', $result->confidence);
     }
 

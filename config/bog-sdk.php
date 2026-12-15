@@ -91,5 +91,8 @@ return [
         'token_url' => env('BOG_OB_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
         'client_id' => env('BOG_OB_CLIENT_ID'),
         'client_secret' => env('BOG_OB_CLIENT_SECRET'),
+        // A local copy of the Apple Pay domain association file. Left empty, bog-sdk:publish-apple-domain-association
+        // downloads the bank's own (https://webstatic.bog.ge/apple-developer-merchantid-domain-association).
+        'apple_pay_domain_association_source' => env('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH'),
     ],
 ];

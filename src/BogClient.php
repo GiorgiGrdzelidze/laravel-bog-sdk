@@ -92,6 +92,8 @@ final class BogClient
 
     /**
      * Get the Billing client for payment creation, status, and cancellation.
+     *
+     * @deprecated since 1.4.0, to be removed in 2.0: Bank of Georgia's Billing is called by the bank, not by you. See BillingClient.
      */
     public function billing(): BillingClient
     {
@@ -107,6 +109,8 @@ final class BogClient
 
     /**
      * Get the iPay (legacy) client for checkout orders and subscriptions.
+     *
+     * @deprecated since 1.4.0: the bank no longer offers iPay. See IPayClient.
      */
     public function ipay(): IPayClient
     {
@@ -118,6 +122,8 @@ final class BogClient
 
     /**
      * Get the Installment client for calculator, checkout, and JS SDK config.
+     *
+     * @deprecated since 1.4.0: the bank has deprecated this API. See InstallmentClient.
      */
     public function installment(): InstallmentClient
     {
@@ -130,6 +136,8 @@ final class BogClient
 
     /**
      * Get the BOG-ID (OpenID Connect) client for SSO authentication.
+     *
+     * @deprecated since 1.4.0: does not match the bank's documentation. See BogIdClient.
      */
     public function bogId(): BogIdClient
     {

@@ -10,6 +10,7 @@ use GiorgiGrdzelidze\BogSdk\Exceptions\BogAuthenticationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
 use Illuminate\Http\Client\Factory;
+use Illuminate\Support\Carbon;
 
 /**
  * Manages OAuth2 client-credentials tokens per BOG API domain.
@@ -17,13 +18,21 @@ use Illuminate\Http\Client\Factory;
  * A domain is a product's config key (`bonline`, `payments`, ...), or `bonline@{name}` for a named Business
  * Online connection, so that each company's token is fetched with its own credentials and cached apart.
  *
- * Tokens are cached in both a runtime array (per-request) and the
+ * Tokens are cached in both a runtime array (per process, each until it is due again) and the
  * Laravel cache store (cross-request), with a configurable safety TTL
  * to refresh tokens before they expire.
  */
 final class TokenManager
 {
-    /** @var array<string, string> */
+    /** How long a token read from the shared cache is held in this process before the cache is asked again. */
+    private const RECHECK_SECONDS = 30;
+
+    /**
+     * Tokens held in this process, each until it is due to be fetched again: a long-running worker does not keep
+     * one past its expiry.
+     *
+     * @var array<string, array{token: string, until: int}>
+     */
     private array $runtimeCache = [];
 
     /**
@@ -46,15 +55,18 @@ final class TokenManager
      */
     public function for(string $domain): string
     {
-        if (isset($this->runtimeCache[$domain])) {
-            return $this->runtimeCache[$domain];
+        $now = Carbon::now()->getTimestamp();
+        $held = $this->runtimeCache[$domain] ?? null;
+        if ($held !== null && $held['until'] > $now) {
+            return $held['token'];
         }
 
         $key = $this->key($domain);
 
         $token = $this->cache->get($key);
         if (is_string($token) && $token !== '') {
-            $this->runtimeCache[$domain] = $token;
+            // how long the shared cache still keeps it is not known here: it is asked again shortly
+            $this->runtimeCache[$domain] = ['token' => $token, 'until' => $now + self::RECHECK_SECONDS];
 
             return $token;
         }
@@ -64,7 +76,7 @@ final class TokenManager
         $ttl = max($accessToken->expiresIn - $safetyTtl, 30);
 
         $this->cache->put($key, $accessToken->accessToken, $ttl);
-        $this->runtimeCache[$domain] = $accessToken->accessToken;
+        $this->runtimeCache[$domain] = ['token' => $accessToken->accessToken, 'until' => $now + $ttl];
 
         return $accessToken->accessToken;
     }

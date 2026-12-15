@@ -48,6 +48,8 @@ final class PaymentsClient
 
     /**
      * Get the card charges endpoint for saved card and subscription charges.
+     *
+     * Its charge() and subscription() are deprecated since 1.4.0; deleteCard() matches the bank's documentation.
      */
     public function cardCharges(): CardChargesEndpoint
     {
@@ -56,6 +58,8 @@ final class PaymentsClient
 
     /**
      * Get the split payment endpoint for distributing payments across accounts.
+     *
+     * @deprecated since 1.4.0: see SplitPaymentEndpoint.
      */
     public function splitPayment(): SplitPaymentEndpoint
     {
@@ -64,6 +68,8 @@ final class PaymentsClient
 
     /**
      * Get the Apple Pay endpoint for completing Apple Pay payments.
+     *
+     * @deprecated since 1.4.0: see ApplePayEndpoint.
      */
     public function applePay(): ApplePayEndpoint
     {
@@ -72,6 +78,8 @@ final class PaymentsClient
 
     /**
      * Get the Google Pay endpoint for completing Google Pay payments.
+     *
+     * @deprecated since 1.4.0: see GooglePayEndpoint.
      */
     public function googlePay(): GooglePayEndpoint
     {

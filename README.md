@@ -4,7 +4,7 @@
 
 # 🏦 Laravel BOG SDK
 
-A comprehensive Laravel SDK for **Bank of Georgia** APIs. Covers all major BOG product lines with typed DTOs, automatic OAuth2 token management, and full test coverage.
+A comprehensive Laravel SDK for **Bank of Georgia** APIs. Covers all major BOG product lines with typed DTOs, automatic OAuth2 token management and a PHPUnit test suite.
 
 [![CI](https://github.com/GiorgiGrdzelidze/laravel-bog-sdk/actions/workflows/ci.yml/badge.svg)](https://github.com/GiorgiGrdzelidze/laravel-bog-sdk/actions)
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D8.3-blue)](composer.json)
@@ -14,17 +14,19 @@ A comprehensive Laravel SDK for **Bank of Georgia** APIs. Covers all major BOG p
 
 ## 📋 Supported APIs
 
+Each part was checked against [Bank of Georgia's API documentation](https://api.bog.ge/docs) for 1.4.0.
+
 | API | Description | Status |
 |-----|-------------|--------|
-| 🏢 **Business Online (Bonline)** | Account balances, statements, today activities, currency rates, requisites | ✅ Full |
-| 💳 **Payments v1** | E-commerce orders, refunds, pre-auth, saved cards, split payments | ✅ Full |
-| 🍎 **Apple Pay** | Apple Pay payment completion | ✅ Full |
-| 📱 **Google Pay** | Google Pay payment completion | ✅ Full |
-| 💰 **iPay (legacy)** | Orders, refunds, subscriptions, pre-auth | ✅ Full |
-| 📆 **Installment** | Calculator, checkout, order details | ✅ Full |
-| 🧾 **Billing** | Payments, status, cancellation (OAuth2/Basic/API Key/HMAC) | ✅ Full |
-| 🆔 **BOG-ID** | OpenID Connect: redirect, code exchange, userinfo | ✅ Full |
-| 🌐 **Open Banking** | Identity assurance | ✅ Full |
+| 🏢 **Business Online (Bonline)** | Account balances, statements, today activities, currency rates; several companies | ✅ Works with the bank's documented endpoints (v2 statement calls written as `statement/v2/…`, which the bank accepts) |
+| 💳 **Payments v1** | E-commerce orders, order details, refunds, pre-authorisation, callback signatures | ✅ Matches the bank's documentation |
+| 💾 **Payments: saved cards, split** | Saved-card charges, split payments | ⚠️ Deprecated: the bank's endpoints differ, to be replaced in 2.0 (deleting a saved card matches) |
+| 🍎 **Apple Pay / 📱 Google Pay** | Payment completion | ⚠️ Deprecated: the bank's flow differs, to be replaced in 2.0 |
+| 💰 **iPay** | Orders, refunds, subscriptions, pre-auth | ⚠️ Deprecated: the bank no longer offers it |
+| 📆 **Installment** | Calculator, checkout, order details | ⚠️ Deprecated: the bank has deprecated it; installments are a Payments method |
+| 🧾 **Billing** | The bank calls your server, see [Billing](#-billing) | ⚠️ Deprecated |
+| 🆔 **BOG-ID** | OpenID Connect: redirect, code exchange, user data | ⚠️ Deprecated: the bank's realm and user-data call differ, to be replaced in 2.0 |
+| 🌐 **Open Banking** | Identity assurance | ⚠️ Deprecated: the bank's flow differs (OIDC with mutual TLS), to be replaced in 2.0 |
 | 🔮 **PSD2** | AIS/PIS (scaffolded for future) | 🔜 Planned |
 
 ---
@@ -47,7 +49,8 @@ php artisan bog-sdk:install
 ```
 
 The command publishes `config/bog-sdk.php` (`--force` overwrites one published before) and, when you typed it at a
-terminal, asks whether you would like to star the repository on GitHub (default no). It asks nothing with
+terminal, asks whether you would like to star the repository on GitHub (default no); a yes prints the address and
+opens it in your browser. It asks nothing with
 `--no-interaction` or `--no-star`, when called from code, or when stdin or stdout is not a terminal, as in a deploy,
 a CI run or output sent to a log. If you put it in a Composer script, add `--no-star`.
 `php artisan vendor:publish --tag=bog-sdk-config` publishes the file alone.
@@ -83,12 +86,17 @@ BOG_INSTALLMENT_SHOP_ID=your-shop-id
 # 🧾 Billing
 BOG_BILLING_CLIENT_ID=your-client-id
 BOG_BILLING_CLIENT_SECRET=your-client-secret
-BOG_BILLING_AUTH=oauth2  # oauth2 | basic | apikey | hmac-sha256
+BOG_BILLING_AUTH=oauth2  # oauth2 | basic | apikey | hmac-sha256 (deprecated client, see Billing below)
+BOG_BILLING_API_KEY=your-api-key          # only with BOG_BILLING_AUTH=apikey
+BOG_BILLING_HMAC_SECRET=your-hmac-secret  # only with BOG_BILLING_AUTH=hmac-sha256
 
 # 🆔 BOG-ID (OpenID Connect)
 BOG_ID_CLIENT_ID=your-client-id
 BOG_ID_CLIENT_SECRET=your-client-secret
-BOG_ID_REDIRECT_URI=https://your-app.com/auth/bog/callback
+BOG_ID_REDIRECT_URI=https://your-app.com/auth/bog/callback  # not read by the SDK: pass it to redirectUrl() and exchangeCode()
+
+# 🍎 Apple Pay (optional): a local copy of the domain association file; empty, the bank's own is downloaded
+BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH=
 
 # 🌐 Open Banking
 BOG_OB_CLIENT_ID=your-client-id
@@ -108,9 +116,9 @@ BOG_TOKEN_CACHE_SAFETY_TTL=60 # seconds before token expiry to refresh
 
 ### 🧪 Sandbox (Payments)
 
-The BOG Payments sandbox is identical to production — only the hosts and
-credentials differ. Set `BOG_PAYMENTS_ENV=sandbox` and the SDK targets the
-`*-sandbox.bog.ge` hosts automatically:
+The BOG Payments sandbox works like production; its hosts, its credentials and the key it signs callbacks with
+differ. Set `BOG_PAYMENTS_ENV=sandbox` and the SDK targets the `*-sandbox.bog.ge` hosts and checks callbacks against
+the sandbox key automatically:
 
 ```dotenv
 BOG_PAYMENTS_ENV=sandbox            # 'live' (default) or 'sandbox'
@@ -164,12 +172,20 @@ $balance->currency;         // "GEL"
 $balance->availableBalance; // 5432.10
 $balance->currentBalance;   // 5500.00
 $balance->blockedAmount;    // 67.90 (current − available)
-$balance->accountKey;       // 11607228090
+$balance->accountKey;       // 12345678901
 $balance->statementBalance; // null unless requested
 
 // Ask Bonline to also fill StatementBalance
 $balance = Bog::bonline()->balance()->get('GE29BG0000000123456789', 'GEL', initStatementBalance: true);
 ```
+
+### ⏱️ Rate Limits
+
+The bank limits each application (client): 5 requests a second on every method; currency rates 60 a minute per
+method; today's activities 10,000 a day per account and currency (the bank's older page says 800); a statement or a
+statement summary by period **1 a minute per account and currency**. Over a limit the bank answers 429 with a
+`Retry-After` header. You get `BogHttpException` with `$e->status === 429`, without the header's value: wait at least
+a minute before asking for the same account's statement again. The SDK does not wait and retry by itself.
 
 ### 📄 Statement (with auto-pagination)
 
@@ -252,15 +268,17 @@ Card payments taken on your BOG terminals arrive as one credit each, described o
 statement transactions and on today's activities alike:
 
 ```php
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CardPaymentDto;
+
 foreach (Bog::bonline()->todayActivities()->get($iban, 'GEL') as $activity) {
     if ($payment = $activity->cardPayment()) {
-        $payment->purchasedAt; // DateTimeImmutable 2026-10-16 12:41:31
-        $payment->amount;      // 212.25 — what the customer paid
-        $payment->commission;  // 3.18
-        $payment->netAmount(); // 209.07 — what was credited
-        $payment->terminalId;  // "POS1NB83"
-        $payment->card;        // "VISA, 411634***2444"
-        $payment->address;     // "ქავთარაძის 78"
+        $payment->purchasedAt; // DateTimeImmutable 2026-02-02 11:20:00
+        $payment->amount;      // 50.00 — what the customer paid
+        $payment->commission;  // 0.75
+        $payment->netAmount(); // 49.25 — what was credited
+        $payment->terminalId;  // "POS0TEST"
+        $payment->card;        // "VISA, 400000***0000"
+        $payment->address;     // "სატესტო ქ. 1"
     }
 }
 
@@ -326,9 +344,10 @@ foreach ($accounts as $iban) {
 }
 ```
 
-- `default_account` is used when no specific account is provided (e.g. by CLI commands).
-- `default_currency` is the fallback when `currencies` is not set.
-- When `BOG_BONLINE_CURRENCIES` is configured, commands automatically iterate over all currencies for each account.
+- The SDK itself never falls back to these settings: every call takes its account and currency, and no command of
+  the SDK reads them. They are there for your own code, as in the loops above.
+- `Bog::bonline()->connection()` gives the same lists trimmed and without repeats (currencies upper-cased), with
+  `defaultAccount` and `defaultCurrency` (`GEL` unless `BOG_BONLINE_DEFAULT_CURRENCY` says otherwise).
 
 ### 🏢 Several Companies (Connections)
 
@@ -349,7 +368,9 @@ BOG_BONLINE_THIRD_COMPANY_ACCOUNTS=GE00BG0000000000000021,GE00BG0000000000000022
 BOG_BONLINE_THIRD_COMPANY_CURRENCIES=GEL,USD
 ```
 
-A connection's name is lower-case letters, digits and underscores, starting with a letter; its settings are read
+A connection's name is lower-case letters, digits and underscores, starting with a letter, and not `default`, which
+is the connection under `bog-sdk.bonline`; names in `BOG_BONLINE_CONNECTIONS` are trimmed and lower-cased first. Its
+settings are read
 from `BOG_BONLINE_{NAME}_...` with the name upper-cased. `CLIENT_ID`, `CLIENT_SECRET`, `ACCOUNTS`,
 `DEFAULT_ACCOUNT` and `CURRENCIES` are the connection's own and are never taken from the default connection: a
 company is not read with another company's login, nor asked for another company's accounts or currencies.
@@ -400,6 +421,8 @@ without credentials throws `BogAuthenticationException` on its first call, befor
 
 ### 🏛️ Account Requisites
 
+Not in the bank's published documentation (nor `accounts()->checkInn()`); kept as they are.
+
 ```php
 $requisites = Bog::bonline()->requisites()->get('GE29BG0000000123456789', 'GEL');
 
@@ -428,7 +451,7 @@ $order = Bog::payments()->orders()->create(new CreateOrderRequestDto(
     ],
     successUrl: 'https://your-app.com/success',
     failUrl: 'https://your-app.com/fail',
-    buyer: new BuyerDto('Giorgi Grdzelidze', 'giorgi@example.com', '+995599000000'),
+    buyer: new BuyerDto('Test Buyer', 'buyer@example.com', '+995599000000'),
     capture: 'automatic', // or 'manual' for pre-auth
     saveCard: false,
 ));
@@ -448,7 +471,7 @@ $details->totalAmount;     // 49.99
 $details->currency;        // "GEL"
 $details->paymentMethod;   // "card"
 $details->cardMask;        // "4***1234"
-$details->rrn;             // retrieval reference number
+$details->rrn;             // filled only when the bank sends request_rrn or rrn, which its documentation does not list
 $details->externalOrderId; // "ORDER-001"
 
 // why a payment was declined
@@ -520,6 +543,9 @@ new CreateOrderRequestDto(
 
 ### 💾 Saved Card Charges
 
+> ⚠️ **Deprecated since 1.4.0.** The bank charges a saved card with `POST /ecommerce/orders/{parent_order_id}` (and `/subscribe`) and saves one with `PUT /orders/{id}/cards` or `/subscriptions` ([docs](https://api.bog.ge/docs/en/payments/saved-card/recurrent-payment)); `charge()` and `subscription()` differ and are to be replaced in 2.0. `deleteCard()` matches the bank's `DELETE /charges/card/{order_id}`.
+
+
 ```php
 // Charge a saved card
 Bog::payments()->cardCharges()->charge($parentOrderId, 25.00, 'GEL');
@@ -533,6 +559,9 @@ Bog::payments()->cardCharges()->deleteCard($parentOrderId);
 
 ### ✂️ Split Payments
 
+> ⚠️ **Deprecated since 1.4.0.** The bank documents no split endpoint: a split is part of the order request, `config.split.split_payments` with an IBAN and an amount or a percent, at most 10 parts, GEL only ([docs](https://api.bog.ge/docs/en/payments/split-payment)). To be replaced in 2.0.
+
+
 ```php
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\SplitAccountDto;
 
@@ -543,6 +572,9 @@ Bog::payments()->splitPayment()->create($orderId, [
 ```
 
 ### 🍎 Apple Pay / 📱 Google Pay
+
+> ⚠️ **Deprecated since 1.4.0.** The bank completes an Apple Pay order with `POST /ecommerce/orders/{order_id}/payment` and an `apple_pay_token` ([docs](https://api.bog.ge/docs/en/payments/external-orders/complete-external-applepay)); a Google Pay token goes in the order request itself ([docs](https://api.bog.ge/docs/en/payments/external-orders/external-googlepay)). To be replaced in 2.0.
+
 
 ```php
 Bog::payments()->applePay()->complete($applePayTokenData);
@@ -559,7 +591,7 @@ the SDK unwraps it for you.
 // In your callback controller:
 $callback = Bog::payments()->verifyCallback(
     rawBody: $request->getContent(),
-    signatureHeader: $request->header('Callback-Signature'),
+    signatureHeader: (string) $request->header('Callback-Signature'),
 );
 
 $callback->id;              // order ID (from body.order_id)
@@ -576,6 +608,9 @@ $callback->event;           // "order_payment"
 ---
 
 ## 💰 iPay (Legacy)
+
+> ⚠️ **Deprecated since 1.4.0.** The bank says iPay integration is no longer available and points to Payments ([docs](https://api.bog.ge/docs/en/ipay/introduction)). To be removed in 2.0.
+
 
 ```php
 use GiorgiGrdzelidze\BogSdk\IPay\Dto\IPayOrderRequestDto;
@@ -610,6 +645,9 @@ Bog::ipay()->orders()->preAuthConfirm($orderId, 25.00);
 ---
 
 ## 📆 Installment
+
+> ⚠️ **Deprecated since 1.4.0.** The bank has deprecated this API; installments are now a Payments method, `payment_method` `bog_loan` or `bnpl` with `config.loan` ([docs](https://api.bog.ge/docs/en/installment/introduction)). To be removed in 2.0.
+
 
 ### 🧮 Calculate Discounts
 
@@ -673,7 +711,16 @@ InstallmentRules::ALLOWED_MONTHS; // [3, 6, 9, 12, 18, 24]
 
 ## 🧾 Billing
 
-Supports four authentication methods: `oauth2`, `basic`, `apikey`, `hmac-sha256`.
+> ⚠️ **Deprecated since 1.4.0, to be removed in 2.0.** Bank of Georgia's Billing (Payment Gateway) works the other way
+> round: the bank calls **your** server, and your server checks the bank's requests (HTTP Basic, a Bearer token, an
+> `Auth-Key` header, or an HMAC-SHA256 `Hash` header over the body or the query string). The bank publishes no Billing
+> API for you to call, so `Bog::billing()` has no counterpart at the bank. See the bank's
+> [Payment Gateway documentation](https://api.bog.ge/docs/en/paymentgateway/introduction).
+
+The client is kept for applications that already use it. Its `hmac-sha256` mode sends `BOG_BILLING_HMAC_SECRET` as
+it is in an `X-HMAC-Secret` header; no signature is computed. A request that gets an error or no answer is not sent
+again, with two exceptions: a read (GET) that got no answer at all, and, when a token is used, any request answered
+401, which is sent once more with a new token.
 
 ```php
 use GiorgiGrdzelidze\BogSdk\Billing\Dto\PaymentRequestDto;
@@ -706,6 +753,9 @@ Bog::billing()->sendPaymentInfo(new PaymentInfoDto($paymentId, ['note' => 'Extra
 
 ## 🆔 BOG-ID (OpenID Connect)
 
+> ⚠️ **Deprecated since 1.4.0.** The bank's BOG-ID documentation, no longer published ([archived copy](https://web.archive.org/web/20260722234305/https://api.bog.ge/docs/en/bogid/userinfo)), uses the realm `bog-id` and returns customer data from `GET https://bogid.bog.ge/v1/customer-data`, not from `/userinfo`. To be replaced in 2.0.
+
+
 ```php
 use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
 
@@ -727,8 +777,8 @@ $tokens->expiresIn;
 // 3️⃣ Get user info
 $user = Bog::bogId()->userinfo($tokens->accessToken);
 $user->sub;            // unique user ID
-$user->name;           // "Giorgi Grdzelidze"
-$user->email;          // "giorgi@example.com"
+$user->name;           // "Test Buyer"
+$user->email;          // "buyer@example.com"
 $user->emailVerified;  // true ✅
 $user->phoneNumber;    // "+995599000000"
 $user->personalNumber; // "01001012345"
@@ -742,12 +792,15 @@ $user->personalNumber; // "01001012345"
 | `BPI` | 👤 Basic personal info |
 | `PI`  | 👤 Personal info |
 | `DI`  | 📄 Document info |
-| `BI`  | 🏦 Bank info |
+| `BI`  | 🎂 Birth info |
 | `CI`  | 📞 Contact info |
 
 ---
 
 ## 🌐 Open Banking
+
+> ⚠️ **Deprecated since 1.4.0.** The bank documents no `/identity/v1/assurance` endpoint; its identity assurance is an OpenID Connect redirect flow with mutual TLS ([docs](https://api.bog.ge/docs/en/obidentity/process)). To be replaced in 2.0.
+
 
 ### 🔐 Identity Assurance
 
@@ -761,8 +814,8 @@ $result = Bog::openBanking()->identity()->assure(new IdentityRequestDto(
 ));
 
 $result->verified;   // true ✅
-$result->firstName;  // "Giorgi"
-$result->lastName;   // "Grdzelidze"
+$result->firstName;  // "Test"
+$result->lastName;   // "Buyer"
 $result->confidence; // "HIGH"
 ```
 
@@ -779,7 +832,7 @@ use GiorgiGrdzelidze\BogSdk\Payments\Enums\OrderStatus;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentMethod;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\CaptureMethod;
 use GiorgiGrdzelidze\BogSdk\Billing\Enums\BillingErrorCode;
-use GiorgiGrdzelidze\BogSdk\Bonline\Enums\BonlineResultCode;
+use GiorgiGrdzelidze\BogSdk\Bonline\Enums\BonlineResultCode; // deprecated: not the bank's codes
 use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
 use GiorgiGrdzelidze\BogSdk\Support\CurrencyCode;
 
@@ -804,7 +857,9 @@ CurrencyCode::GEL->value;     // "GEL"
 
 ## 🚨 Error Handling
 
-All exceptions extend `BogSdkException`, making it easy to catch everything or be specific:
+The SDK's own exceptions all extend `BogSdkException`. A request that gets no answer at all (a timeout, DNS, a
+refused connection) arrives as Laravel's `Illuminate\Http\Client\ConnectionException`, which Open Banking's
+`assure()` alone wraps in `BogOpenBankingException`:
 
 ```php
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogSdkException;
@@ -822,8 +877,10 @@ try {
     $e->body;         // raw response body
     $e->url;          // request URL
     $e->bogErrorCode; // BOG-specific error code (if present)
+} catch (\Illuminate\Http\Client\ConnectionException $e) {
+    // 📡 no answer from the bank: timeout, DNS, refused connection
 } catch (BogSdkException $e) {
-    // 🛡️ Catch-all for any SDK error
+    // 🛡️ any other SDK error
 }
 ```
 
@@ -832,19 +889,23 @@ try {
 ```
 BogSdkException (abstract)
 ├── 🔑 BogAuthenticationException     — OAuth2 token failures
-├── ⚙️ BogConfigurationException      — Missing config or keys
+├── ⚙️ BogConfigurationException      — Missing or invalid config: callback key file, connection name, token domain
 ├── 🌐 BogHttpException               — HTTP errors (4xx, 5xx) with metadata
 ├── 🔏 BogInvalidSignatureException   — Callback signature verification failed
 ├── 🏢 BogBonlineException            — Bonline-specific errors with result codes
 ├── 💳 BogPaymentException            — Payment errors
 │   ├── ❌ BogPaymentDeclinedException  — Payment was declined
 │   └── ⚠️ BogPaymentValidationException — Validation errors
-├── 🧾 BogBillingException            — Billing errors with error codes and details
+├── 🧾 BogBillingException            — Billing errors with error codes and details (deprecated client)
 ├── 💰 BogIPayException               — iPay errors
 ├── 📆 BogInstallmentException        — Installment errors
 ├── 🆔 BogIdException                 — BOG-ID/OIDC errors
 └── 🌐 BogOpenBankingException        — Open Banking errors
 ```
+
+Business Online, Payments, iPay and Installment errors arrive as `BogHttpException` (a Bonline `ResultCode` or a
+Payments `error.code` is in `$e->bogErrorCode`). `BogBonlineException`, `BogPaymentException` with its two children,
+`BogIPayException` and `BogInstallmentException` are part of the hierarchy but not thrown by the SDK at present.
 
 ---
 
@@ -852,10 +913,14 @@ BogSdkException (abstract)
 
 The SDK automatically manages OAuth2 tokens per domain:
 
-- 🧠 **Runtime cache** — tokens are held in memory for the current request
+- 🧠 **Runtime cache** — a token is held in the process only until it is due again: one fetched by the process until
+  its safety TTL runs out, one read from the shared cache for at most 30 seconds before the cache is asked again
 - 💾 **Laravel cache** — tokens are persisted across requests using your configured cache driver
-- ⏱️ **Safety TTL** — tokens are refreshed 60 seconds before expiry (configurable)
-- 🔄 **Automatic retry** — on 401 responses, the token is refreshed and the request retried once
+- ⏱️ **Safety TTL** — a cached token expires 60 seconds (configurable) before the token itself does, never sooner than
+  30 seconds
+- 🔄 **Automatic retry** — on a 401 a new token is fetched and the request sent once more: Business Online,
+  Payments, iPay, Installment, Open Banking and, in its token modes, Billing. BOG-ID returns its own tokens to you
+  and throws `BogIdException` on a 401
 
 You can customize the cache store:
 
@@ -875,7 +940,13 @@ To set up Apple Pay, publish the domain association file:
 php artisan bog-sdk:publish-apple-domain-association
 ```
 
-This copies the merchant verification file to `public/.well-known/apple-developer-merchantid-domain-association`.
+Bank of Georgia serves the Apple Pay domain association file for its merchants at
+`https://webstatic.bog.ge/apple-developer-merchantid-domain-association` and asks you to place it on your site
+([the bank's Apple Pay guide](https://api.bog.ge/docs/en/payments/external-orders/external-applepay)). The command
+downloads it and places it at `public/.well-known/apple-developer-merchantid-domain-association`; to use a local copy
+instead, name it in `BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH`. An empty answer, an HTML page or an error is never
+placed. Then, as the bank asks, send your API Public Key and the address of the page with the Apple Pay button to
+ecommercemerchants@bog.ge.
 
 ---
 
@@ -887,9 +958,9 @@ src/
 │   ├── Dto/AccessToken.php          — OAuth2 token DTO
 │   └── TokenManager.php             — Per-domain OAuth2 token management with caching
 ├── 🧾 Billing/
-│   ├── Dto/                         — PaymentRequest, PaymentResponse, PaymentStatus, Cancel, PaymentInfo
+│   ├── Dto/                         — PaymentRequest, PaymentResponse, PaymentStatus, CancelResponse, PaymentInfo
 │   ├── Enums/BillingErrorCode.php   — Error code enum
-│   └── BillingClient.php            — Multi-auth billing client (OAuth2/Basic/API Key/HMAC)
+│   └── BillingClient.php            — Billing client (deprecated, see Billing)
 ├── 🆔 BogId/
 │   ├── Dto/                         — BogIdToken, BogIdUser
 │   ├── Enums/BogIdClaim.php         — OIDC scope enum
@@ -897,7 +968,7 @@ src/
 ├── 🏢 Bonline/
 │   ├── Dto/                         — Account, Balance, CardPayment, CurrencyRate, StatementPage, Summary, TodayActivity, Transaction
 │   ├── Endpoints/                   — Accounts, Balance, CurrencyRates, Requisites, Statement, Summary, TodayActivities
-│   ├── Enums/BonlineResultCode.php  — Result code enum
+│   ├── Enums/BonlineResultCode.php  — Result code enum (deprecated: not the bank's codes)
 │   ├── BonlineClient.php            — Lazy-loaded endpoint orchestrator
 │   ├── BonlineConnection.php        — One company's connection: name, accounts, currencies
 │   └── BonlineConnections.php       — The default and the named connections, read from config or env
@@ -905,12 +976,12 @@ src/
 │   ├── InstallCommand.php           — Publishes the config file
 │   └── PublishAppleDomainAssociationCommand.php
 ├── 📝 Contracts/
-│   └── HttpClientContract.php       — Interface for HTTP client (get/post/put/patch/delete)
+│   └── HttpClientContract.php       — Interface for HTTP client (get/post/put/patch/delete/getRaw)
 ├── 🚨 Exceptions/                   — 14 exception classes with full hierarchy
 ├── 🌐 Http/
 │   └── HttpClient.php               — Token-aware HTTP client with 401 retry
 ├── 📆 Installment/
-│   ├── Dto/                         — CalculatorRequest, Discount, BasketItem, OrderDetails
+│   ├── Dto/                         — CalculatorRequest, Discount, InstallmentBasketItem, InstallmentOrderDetails
 │   ├── Endpoints/                   — Calculator, Checkout
 │   └── InstallmentClient.php        — Checkout, calculator, JS config helper
 ├── 💰 IPay/
@@ -926,23 +997,23 @@ src/
 ├── 💳 Payments/
 │   ├── Dto/                         — BasketItem, Buyer, CreateOrderRequest/Response, OrderDetails, OrderCallback, SplitAccount
 │   ├── Endpoints/                   — Orders, CardCharges, SplitPayment, ApplePay, GooglePay
-│   ├── Enums/                       — PaymentResponseCode, ActionResponseCode, OrderStatus, PaymentMethod, CaptureMethod
+│   ├── Enums/                       — PaymentResponseCode, ActionResponseCode, OrderStatus, PaymentMethod, CaptureMethod, BogPaymentResponseCode (deprecated)
 │   └── PaymentsClient.php           — Endpoint orchestrator + callback verification
 ├── 🛠️ Support/
 │   ├── CurrencyCode.php             — Currency enum (GEL, USD, EUR, GBP)
 │   ├── InstallmentRules.php         — Installment validation constants
 │   ├── BogPublicKeys.php            — The bank's callback public keys, live and sandbox
 │   └── SignatureVerifier.php        — RSA SHA256 callback signature verification
-├── BogClient.php                    — Main client (bonline, payments, billing, ipay, installment, bogId, openBanking)
+├── BogClient.php                    — Main client (bonline, bonlineConnections, payments, billing, ipay, installment, bogId, openBanking)
 ├── BogSdkServiceProvider.php        — Auto-discovery, config, singletons
-└── Facades/Bog.php                  — Facade with full PHPDoc
+└── Facades/Bog.php                  — Facade with @method notes for every client
 ```
 
 ---
 
 ## 🧪 Testing
 
-The SDK ships with **231 tests and 975 assertions** ✅
+The SDK ships with **241 tests and 1034 assertions** ✅
 
 ```bash
 # Run tests
@@ -965,6 +1036,9 @@ The SDK works seamlessly with `Http::fake()`:
 ```php
 use Illuminate\Support\Facades\Http;
 use GiorgiGrdzelidze\BogSdk\BogClient;
+
+// the SDK asks for a token only when credentials are set: set them before the SDK is first used in the test
+config(['bog-sdk.bonline.client_id' => 'test-id', 'bog-sdk.bonline.client_secret' => 'test-secret']);
 
 Http::fake([
     // Fake the OAuth token endpoint

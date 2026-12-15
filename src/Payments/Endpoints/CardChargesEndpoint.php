@@ -8,6 +8,8 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
  * Payments endpoint for saved card charges and subscription billing.
+ *
+ * deleteCard() matches the bank's documentation; charge() and subscription() do not and are deprecated.
  */
 final class CardChargesEndpoint
 {
@@ -24,6 +26,8 @@ final class CardChargesEndpoint
      * @param  string  $currency  ISO 4217 currency code.
      * @param  string|null  $externalOrderId  Optional merchant order reference.
      * @return array<string, mixed>
+     *
+     * @deprecated since 1.4.0: the bank documents POST /ecommerce/orders/{parent_order_id} (https://api.bog.ge/docs/en/payments/saved-card/recurrent-payment). To be replaced in 2.0.
      */
     public function charge(string $parentOrderId, float $amount, string $currency = 'GEL', ?string $externalOrderId = null): array
     {
@@ -47,6 +51,8 @@ final class CardChargesEndpoint
      * @param  string  $currency  ISO 4217 currency code.
      * @param  string|null  $externalOrderId  Optional merchant order reference.
      * @return array<string, mixed>
+     *
+     * @deprecated since 1.4.0: the bank documents POST /ecommerce/orders/{parent_order_id}/subscribe (https://api.bog.ge/docs/en/payments/saved-card/recurrent-payment). To be replaced in 2.0.
      */
     public function subscription(string $parentOrderId, float $amount, string $currency = 'GEL', ?string $externalOrderId = null): array
     {

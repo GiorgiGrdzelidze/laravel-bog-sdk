@@ -9,6 +9,9 @@ use GiorgiGrdzelidze\BogSdk\Payments\Dto\SplitAccountDto;
 
 /**
  * Payments endpoint for split payment distribution across multiple accounts.
+ *
+ * @deprecated since 1.4.0: the bank documents no such endpoint; a split is part of the order request
+ *             (config.split.split_payments, at most 10 parts, GEL; https://api.bog.ge/docs/en/payments/split-payment). To be replaced in 2.0.
  */
 final class SplitPaymentEndpoint
 {

@@ -8,6 +8,9 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
  * Payments endpoint for Google Pay payment completion.
+ *
+ * @deprecated since 1.4.0: the bank has no completion endpoint; the Google Pay token goes in the order request
+ *             (config.google_pay; https://api.bog.ge/docs/en/payments/external-orders/external-googlepay). To be replaced in 2.0.
  */
 final class GooglePayEndpoint
 {

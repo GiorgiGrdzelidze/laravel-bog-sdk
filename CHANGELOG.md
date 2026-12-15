@@ -9,15 +9,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 - **Several Business Online companies**: `Bog::bonline('name')` reads with the login of a named connection, as many as an application needs, configured from `BOG_BONLINE_CONNECTIONS` and `BOG_BONLINE_{NAME}_*` or under `bonline.connections` in a published config. Each connection's token is fetched with its own credentials and cached under its own key, which carries a digest of the login, so a name pointed at another login never reuses the old token. A connection's credentials, accounts, default account and currencies are its own and never taken from the default connection; its default currency and its two addresses are, when it does not set them. `Bog::bonlineConnections()` lists the connections with their accounts and currencies, and `BonlineClient::connection()` tells which one a client reads with.
 - `BogConfigurationException` for a connection name that is not configured or not valid, and for a token domain such as `payments@name`. A connection without credentials throws `BogAuthenticationException` naming the variables to set, before anything is sent.
-- `php artisan bog-sdk:install` publishes the config file, says when one published before was kept, and asks a person who typed it at a terminal whether they would like to star the repository (default no). Nothing is asked with `--no-interaction` or `--no-star`, from `Artisan::call()` or `Artisan::queue()`, or when stdin or stdout is not a terminal, as in a deploy, a CI run or output sent to a log.
+- `php artisan bog-sdk:install` publishes the config file, says when one published before was kept, and asks a person who typed it at a terminal whether they would like to star the repository (default no; a yes prints its address and opens it in the browser). Nothing is asked with `--no-interaction` or `--no-star`, from `Artisan::call()` or `Artisan::queue()`, or when stdin or stdout is not a terminal, as in a deploy, a CI run or output sent to a log.
 
 ### Fixed
+- `BogIdClaim::BI` is the bank's "Birth info", not "Bank info".
+- The README states the bank's rate limits, and each part's status against the bank's documentation.
+- **Tokens in long-running workers**: a token was held in the process for its whole life and never checked for expiry, so each expired token cost a queue or Octane worker a 401 before a new one was fetched, and Billing, which had no 401 handling, kept sending it. A token is now held only until it is due again.
+- **Billing sent a failed request twice**: with the default `BOG_HTTP_RETRY_TIMES`, a Billing request answered with an error was sent again, `POST /payment` included, and Laravel's `RequestException` escaped. Now only a read that got no answer is sent again, and in a token mode a 401 is sent once more with a new token; errors arrive as `BogBillingException` or `BogHttpException`.
+- **Apple Pay**: `bog-sdk:publish-apple-domain-association` published a placeholder shipped with the SDK and reported success. It now downloads the file Bank of Georgia serves for its merchants (`https://webstatic.bog.ge/apple-developer-merchantid-domain-association`), or copies a local one named by `BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH`, and never places an empty answer, an HTML page or an error. The placeholder is gone.
+- The README and the code's own examples no longer hold real business data: terminal ids, a shop's address, customers' masked cards and authorisation codes, account keys and the author's name are test values now.
+- README statements that did not match the code: the exception catch-all, the token notes, the multi-account notes, the sandbox note, the Billing auth modes, undocumented and unread env variables, the callback example, the testing example, the architecture tree.
 - The facade's notes gave `statement()->forPeriod()` its arguments in the wrong order; they now match the method, `($from, $to, $currency, $accountNumber)`.
+
+### Deprecated
+- Checked against Bank of Georgia's documentation, these do not match it and are to be replaced in 2.0: `payments()->cardCharges()->charge()` and `->subscription()` (`deleteCard()` matches), `payments()->splitPayment()`, `payments()->applePay()`, `payments()->googlePay()`, `bogId()` and `openBanking()->identity()`. `BonlineResultCode` lists codes that are not the bank's.
+- `ipay()` and `installment()`, to be removed in 2.0: the bank no longer offers iPay and has deprecated the Installment API.
+- `Bog::billing()` and `BillingClient`, to be removed in 2.0: Bank of Georgia's Billing (Payment Gateway) is the bank calling the service provider's server; the bank publishes no Billing API for a provider to call. Its `hmac-sha256` mode computes no signature.
 
 ### Upgrading
 - Nothing changes for `Bog::bonline()` without a name: it reads with the default connection as before, and its token keeps its cache key `bog-sdk:token:bonline`. Endpoints and a `BonlineClient` built by hand keep working with the default login.
 - A config file published from an earlier version has no `connections` key; the connections named in the environment are still read. To write connections out in that file, add `'connections' => \GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections::fromEnvironment(),` (or an array keyed by name) to its `bonline` block.
 - A token domain containing `@` that is not `bonline@{name}`, or that names a connection not configured, now throws `BogConfigurationException` from `TokenManager::for()` instead of `BogAuthenticationException`; `forget()` still never throws.
+- Billing errors used to escape as Laravel's `RequestException` (with the default `BOG_HTTP_RETRY_TIMES`); they now arrive as `BogBillingException` or `BogHttpException`. Code that caught `RequestException` around Billing should catch those.
+- `bog-sdk:publish-apple-domain-association` now downloads from the bank and exits 1, placing nothing, when the download or the named file is not the domain association file; before, it placed the placeholder and exited 0. A deploy step that runs it needs network access to webstatic.bog.ge, or a local copy in `BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH`.
+- A config file published before 1.4.0 has no `apple_pay_domain_association_source` key; `BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH` is still read.
 
 ## [1.3.0] - 2026-12-08
 

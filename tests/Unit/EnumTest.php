@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
+use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
 use GiorgiGrdzelidze\BogSdk\Bonline\Enums\BonlineResultCode;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionResponseCode;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\BogPaymentResponseCode;
@@ -23,6 +24,8 @@ final class EnumTest extends TestCase
         $this->assertSame('0001', BonlineResultCode::INVALID_CREDENTIALS->value);
         $this->assertSame('Success', BonlineResultCode::SUCCESS->description());
         $this->assertSame('Paging cursor expired', BonlineResultCode::PAGING_CURSOR_EXPIRED->description());
+        // the bank's BOG-ID scope BI is birth info
+        $this->assertSame('Birth info', BogIdClaim::BI->description());
     }
 
     public function test_payment_response_codes(): void

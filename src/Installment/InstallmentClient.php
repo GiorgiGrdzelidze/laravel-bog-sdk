@@ -10,6 +10,9 @@ use GiorgiGrdzelidze\BogSdk\Installment\Endpoints\CheckoutEndpoint;
 
 /**
  * BOG Installment API client for calculator and checkout operations.
+ *
+ * @deprecated since 1.4.0: the bank has deprecated this API; installments are now a payment method of Payments
+ *             (payment_method bog_loan or bnpl with config.loan; https://api.bog.ge/docs/en/installment/introduction). To be removed in 2.0.
  */
 final class InstallmentClient
 {
