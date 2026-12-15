@@ -4,7 +4,7 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.4.0] - 2026-12-16
 
 ### Added
 - **Several Business Online companies**: `Bog::bonline('name')` reads with the login of a named connection, as many as an application needs, configured from `BOG_BONLINE_CONNECTIONS` and `BOG_BONLINE_{NAME}_*` or under `bonline.connections` in a published config. Each connection's token is fetched with its own credentials and cached under its own key, which carries a digest of the login, so a name pointed at another login never reuses the old token. A connection's credentials, accounts, default account and currencies are its own and never taken from the default connection; its default currency and its two addresses are, when it does not set them. `Bog::bonlineConnections()` lists the connections with their accounts and currencies, and `BonlineClient::connection()` tells which one a client reads with.
