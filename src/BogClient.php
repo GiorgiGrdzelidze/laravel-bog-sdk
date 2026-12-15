@@ -7,6 +7,8 @@ namespace GiorgiGrdzelidze\BogSdk;
 use GiorgiGrdzelidze\BogSdk\Billing\BillingClient;
 use GiorgiGrdzelidze\BogSdk\BogId\BogIdClient;
 use GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient;
+use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
+use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use GiorgiGrdzelidze\BogSdk\Installment\InstallmentClient;
 use GiorgiGrdzelidze\BogSdk\IPay\IPayClient;
@@ -23,7 +25,10 @@ use Illuminate\Http\Client\Factory;
  */
 final class BogClient
 {
-    private ?BonlineClient $bonlineClient = null;
+    /** @var array<string, BonlineClient> */
+    private array $bonlineClients = [];
+
+    private ?BonlineConnections $bonlineConnections = null;
 
     private ?PaymentsClient $paymentsClient = null;
 
@@ -48,13 +53,24 @@ final class BogClient
 
     /**
      * Get the Business Online (Bonline) client for accounts, statements, and rates.
+     *
+     * @param  string|null  $connection  The name of a connection under `bog-sdk.bonline.connections`; the default one when null or `default`.
+     *
+     * @throws BogConfigurationException When no connection of that name is configured.
      */
-    public function bonline(): BonlineClient
+    public function bonline(?string $connection = null): BonlineClient
     {
-        return $this->bonlineClient ??= new BonlineClient(
-            $this->http,
-            rtrim((string) ($this->config['bonline']['base_url'] ?? ''), '/'),
-        );
+        $settings = $this->bonlineConnections()->get($connection);
+
+        return $this->bonlineClients[$settings->name] ??= new BonlineClient($this->http, $settings->baseUrl, $settings);
+    }
+
+    /**
+     * The Business Online connections configured: the default one and every named one.
+     */
+    public function bonlineConnections(): BonlineConnections
+    {
+        return $this->bonlineConnections ??= new BonlineConnections($this->config);
     }
 
     /**

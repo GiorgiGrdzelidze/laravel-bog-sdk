@@ -4,6 +4,20 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Several Business Online companies**: `Bog::bonline('name')` reads with the login of a named connection, as many as an application needs, configured from `BOG_BONLINE_CONNECTIONS` and `BOG_BONLINE_{NAME}_*` or under `bonline.connections` in a published config. Each connection's token is fetched with its own credentials and cached under its own key, which carries a digest of the login, so a name pointed at another login never reuses the old token. A connection's credentials, accounts, default account and currencies are its own and never taken from the default connection; its default currency and its two addresses are, when it does not set them. `Bog::bonlineConnections()` lists the connections with their accounts and currencies, and `BonlineClient::connection()` tells which one a client reads with.
+- `BogConfigurationException` for a connection name that is not configured or not valid, and for a token domain such as `payments@name`. A connection without credentials throws `BogAuthenticationException` naming the variables to set, before anything is sent.
+
+### Fixed
+- The facade's notes gave `statement()->forPeriod()` its arguments in the wrong order; they now match the method, `($from, $to, $currency, $accountNumber)`.
+
+### Upgrading
+- Nothing changes for `Bog::bonline()` without a name: it reads with the default connection as before, and its token keeps its cache key `bog-sdk:token:bonline`. Endpoints and a `BonlineClient` built by hand keep working with the default login.
+- A config file published from an earlier version has no `connections` key; the connections named in the environment are still read. To write connections out in that file, add `'connections' => \GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections::fromEnvironment(),` (or an array keyed by name) to its `bonline` block.
+- A token domain containing `@` that is not `bonline@{name}`, or that names a connection not configured, now throws `BogConfigurationException` from `TokenManager::for()` instead of `BogAuthenticationException`; `forget()` still never throws.
+
 ## [1.3.0] - 2026-12-08
 
 ### Fixed

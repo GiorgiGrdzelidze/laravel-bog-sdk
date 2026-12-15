@@ -15,6 +15,7 @@ final class BalanceEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -30,7 +31,7 @@ final class BalanceEndpoint
             .urlencode($accountNumber).'/'
             .urlencode($currency);
 
-        $data = $this->http->get('bonline', $url, $initStatementBalance ? ['initStatementBalance' => 'true'] : []);
+        $data = $this->http->get($this->domain, $url, $initStatementBalance ? ['initStatementBalance' => 'true'] : []);
 
         return BalanceDto::fromArray($data, $accountNumber, $currency);
     }

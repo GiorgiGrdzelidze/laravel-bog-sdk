@@ -21,6 +21,7 @@ final class StatementEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -43,7 +44,7 @@ final class StatementEndpoint
             .$from->format('Y-m-d').'/'
             .$to->format('Y-m-d');
 
-        $data = $this->http->get('bonline', $url);
+        $data = $this->http->get($this->domain, $url);
 
         return StatementPageDto::fromArray($data);
     }
@@ -72,7 +73,7 @@ final class StatementEndpoint
             .$statementId.'/'
             .$pageNumber;
 
-        $data = $this->http->get('bonline', $url);
+        $data = $this->http->get($this->domain, $url);
         $records = array_is_list($data) ? $data : (array) ($data['Records'] ?? []);
 
         return array_map(

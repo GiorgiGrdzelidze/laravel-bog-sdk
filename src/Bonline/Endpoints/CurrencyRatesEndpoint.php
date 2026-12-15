@@ -17,6 +17,7 @@ final class CurrencyRatesEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -44,7 +45,7 @@ final class CurrencyRatesEndpoint
     public function commercial(string $currency): CurrencyRateDto
     {
         $data = $this->http->get(
-            'bonline',
+            $this->domain,
             $this->baseUrl.'/rates/commercial/'.urlencode($currency),
         );
 
@@ -62,7 +63,7 @@ final class CurrencyRatesEndpoint
     public function crossRate(string $sellCurrency, string $buyCurrency): float
     {
         $body = $this->http->getRaw(
-            'bonline',
+            $this->domain,
             $this->baseUrl.'/rates/commercial/'.urlencode($sellCurrency).'/'.urlencode($buyCurrency),
         );
 
@@ -79,7 +80,7 @@ final class CurrencyRatesEndpoint
     public function nbg(string $currency): float
     {
         $body = $this->http->getRaw(
-            'bonline',
+            $this->domain,
             $this->baseUrl.'/rates/nbg/'.urlencode($currency),
         );
 
@@ -97,7 +98,7 @@ final class CurrencyRatesEndpoint
     public function nbgHistory(string $currency, string $startDate, string $endDate): array
     {
         return $this->http->get(
-            'bonline',
+            $this->domain,
             $this->baseUrl.'/rates/nbg/'.urlencode($currency).'/'.urlencode($startDate).'/'.urlencode($endDate),
         );
     }

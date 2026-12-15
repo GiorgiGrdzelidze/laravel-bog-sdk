@@ -14,6 +14,7 @@ final class RequisitesEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -26,7 +27,7 @@ final class RequisitesEndpoint
     public function get(string $accountNumber, string $currency): array
     {
         return $this->http->get(
-            'bonline',
+            $this->domain,
             $this->baseUrl.'/requisites/'.urlencode($accountNumber).'/'.urlencode($currency),
         );
     }

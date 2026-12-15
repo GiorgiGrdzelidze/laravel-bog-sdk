@@ -287,8 +287,8 @@ $nbgRate = Bog::bonline()->currencyRates()->nbg('USD');
 The SDK supports managing multiple bank accounts and currencies via comma-separated env variables:
 
 ```dotenv
-BOG_BONLINE_ACCOUNTS=GE22BG0000000541687311,GE46BG0000000498609082
-BOG_BONLINE_DEFAULT_ACCOUNT=GE22BG0000000541687311
+BOG_BONLINE_ACCOUNTS=GE00BG0000000000000001,GE00BG0000000000000002
+BOG_BONLINE_DEFAULT_ACCOUNT=GE00BG0000000000000001
 BOG_BONLINE_CURRENCIES=GEL,USD,EUR
 BOG_BONLINE_DEFAULT_CURRENCY=GEL
 ```
@@ -297,7 +297,7 @@ Access the configured lists in your code:
 
 ```php
 $accounts = config('bog-sdk.bonline.accounts');
-// ['GE22BG0000000541687311', 'GE46BG0000000498609082']
+// ['GE00BG0000000000000001', 'GE00BG0000000000000002']
 
 $currencies = config('bog-sdk.bonline.currencies');
 // ['GEL', 'USD', 'EUR']
@@ -323,6 +323,74 @@ foreach ($accounts as $iban) {
 - `default_account` is used when no specific account is provided (e.g. by CLI commands).
 - `default_currency` is the fallback when `currencies` is not set.
 - When `BOG_BONLINE_CURRENCIES` is configured, commands automatically iterate over all currencies for each account.
+
+### 🏢 Several Companies (Connections)
+
+A Business Online login reads the accounts of one company. To read the statements of several companies, each with
+its own login, name a connection for each besides the default one, as many as you need:
+
+```dotenv
+BOG_BONLINE_CONNECTIONS=second_company,third_company
+
+BOG_BONLINE_SECOND_COMPANY_CLIENT_ID=...
+BOG_BONLINE_SECOND_COMPANY_CLIENT_SECRET=...
+BOG_BONLINE_SECOND_COMPANY_ACCOUNTS=GE00BG0000000000000011
+BOG_BONLINE_SECOND_COMPANY_DEFAULT_ACCOUNT=GE00BG0000000000000011
+
+BOG_BONLINE_THIRD_COMPANY_CLIENT_ID=...
+BOG_BONLINE_THIRD_COMPANY_CLIENT_SECRET=...
+BOG_BONLINE_THIRD_COMPANY_ACCOUNTS=GE00BG0000000000000021,GE00BG0000000000000022
+BOG_BONLINE_THIRD_COMPANY_CURRENCIES=GEL,USD
+```
+
+A connection's name is lower-case letters, digits and underscores, starting with a letter; its settings are read
+from `BOG_BONLINE_{NAME}_...` with the name upper-cased. `CLIENT_ID`, `CLIENT_SECRET`, `ACCOUNTS`,
+`DEFAULT_ACCOUNT` and `CURRENCIES` are the connection's own and are never taken from the default connection: a
+company is not read with another company's login, nor asked for another company's accounts or currencies.
+`DEFAULT_CURRENCY`, `BASE_URL` and `TOKEN_URL` may be left out to use the default connection's.
+
+The configuration is read once per process, when the client is first made; a connection added or changed at runtime
+with `config()` is seen by the next process, as with every other setting of the SDK.
+
+```php
+// the default connection, as before
+Bog::bonline()->statement()->stream($from, $to, 'GEL', $iban);
+
+// another company, signed with its own login
+Bog::bonline('second_company')->statement()->stream($from, $to, 'GEL', 'GE00BG0000000000000011');
+
+// every company, each with the accounts and currencies configured for it
+foreach (Bog::bonlineConnections()->all() as $connection) {
+    foreach ($connection->accounts as $iban) {
+        foreach ($connection->currencies ?: [$connection->defaultCurrency] as $currency) {
+            $balance = Bog::bonline($connection->name)->balance()->get($iban, $currency);
+        }
+    }
+}
+
+Bog::bonlineConnections()->names(); // ['default', 'second_company', 'third_company']
+Bog::bonline('second_company')->connection()->accounts; // ['GE00BG0000000000000011']
+```
+
+Each connection's token is fetched with its own credentials and cached under its own key
+(`bog-sdk:token:bonline@second_company:` followed by a digest of the login, so a name pointed at another login never reuses the old token); the default connection's key is unchanged (`bog-sdk:token:bonline`).
+An expired token of one connection is fetched again for that connection alone.
+
+Connections may also be written out in a published config file, under `bonline.connections`. A config file
+published from an earlier version has no such key, and the connections named in the environment are still read:
+
+```php
+'connections' => [
+    'second_company' => [
+        'client_id' => env('SECOND_COMPANY_BOG_CLIENT_ID'),
+        'client_secret' => env('SECOND_COMPANY_BOG_CLIENT_SECRET'),
+        'accounts' => ['GE00BG0000000000000011'],
+    ],
+],
+```
+
+A name that is not configured throws `BogConfigurationException`, naming the connections that are; a connection
+without credentials throws `BogAuthenticationException` on its first call, before anything is sent.
 
 ### 🏛️ Account Requisites
 
@@ -824,7 +892,9 @@ src/
 │   ├── Dto/                         — Account, Balance, CardPayment, CurrencyRate, StatementPage, Summary, TodayActivity, Transaction
 │   ├── Endpoints/                   — Accounts, Balance, CurrencyRates, Requisites, Statement, Summary, TodayActivities
 │   ├── Enums/BonlineResultCode.php  — Result code enum
-│   └── BonlineClient.php            — Lazy-loaded endpoint orchestrator
+│   ├── BonlineClient.php            — Lazy-loaded endpoint orchestrator
+│   ├── BonlineConnection.php        — One company's connection: name, accounts, currencies
+│   └── BonlineConnections.php       — The default and the named connections, read from config or env
 ├── 🖥️ Console/
 │   └── PublishAppleDomainAssociationCommand.php
 ├── 📝 Contracts/
@@ -865,7 +935,7 @@ src/
 
 ## 🧪 Testing
 
-The SDK ships with **110 tests and 315 assertions** ✅
+The SDK ships with **222 tests and 919 assertions** ✅
 
 ```bash
 # Run tests

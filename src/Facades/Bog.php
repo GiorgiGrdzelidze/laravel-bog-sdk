@@ -8,7 +8,8 @@ use GiorgiGrdzelidze\BogSdk\BogClient;
 use Illuminate\Support\Facades\Facade;
 
 /**
- * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient bonline()
+ * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient bonline(?string $connection = null)
+ * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections bonlineConnections()
  * @method static \GiorgiGrdzelidze\BogSdk\Payments\PaymentsClient payments()
  * @method static \GiorgiGrdzelidze\BogSdk\Billing\BillingClient billing()
  * @method static \GiorgiGrdzelidze\BogSdk\IPay\IPayClient ipay()
@@ -16,11 +17,17 @@ use Illuminate\Support\Facades\Facade;
  * @method static \GiorgiGrdzelidze\BogSdk\BogId\BogIdClient bogId()
  * @method static \GiorgiGrdzelidze\BogSdk\OpenBanking\OpenBankingClient openBanking()
  *
+ * Bonline connections (one per company read):
+ * - Bog::bonline('second_company')->statement()->forPeriod(...)
+ * - Bog::bonline('second_company')->connection()->accounts
+ * - Bog::bonlineConnections()->names()
+ *
  * Bonline sub-endpoints:
  * - Bog::bonline()->accounts()->checkInn($inn)
  * - Bog::bonline()->balance()->get($iban, $currency, $initStatementBalance)
- * - Bog::bonline()->statement()->forPeriod($acct, $currency, $from, $to, ...)
- * - Bog::bonline()->statement()->page($acct, $currency, $statementId, $page, ...)
+ * - Bog::bonline()->statement()->forPeriod($from, $to, $currency, $acct)
+ * - Bog::bonline()->statement()->stream($from, $to, $currency, $acct)
+ * - Bog::bonline()->statement()->page($acct, $currency, $statementId, $page)
  * - Bog::bonline()->todayActivities()->get($iban, $currency)
  * - Bog::bonline()->summary()->get($iban, $currency, $statementId)
  * - Bog::bonline()->summary()->forPeriod($acct, $currency, $from, $to, ...)

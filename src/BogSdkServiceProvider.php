@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk;
 
 use GiorgiGrdzelidze\BogSdk\Auth\TokenManager;
+use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
 use GiorgiGrdzelidze\BogSdk\Console\PublishAppleDomainAssociationCommand;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -25,6 +26,13 @@ final class BogSdkServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/bog-sdk.php', 'bog-sdk');
+
+        // a config file published before connections existed replaces the package's bonline block whole: the
+        // connections the environment names are still read
+        $bonline = config('bog-sdk.bonline');
+        if (is_array($bonline) && ! array_key_exists('connections', $bonline)) {
+            config(['bog-sdk.bonline.connections' => BonlineConnections::fromEnvironment()]);
+        }
 
         $this->app->singleton(TokenManager::class, function ($app): TokenManager {
             $store = config('bog-sdk.token_cache.store');
