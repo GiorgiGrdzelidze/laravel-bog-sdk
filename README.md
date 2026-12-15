@@ -43,8 +43,14 @@ composer require giorgigrdzelidze/laravel-bog-sdk
 The service provider is auto-discovered. To publish the config file:
 
 ```bash
-php artisan vendor:publish --tag=bog-sdk-config
+php artisan bog-sdk:install
 ```
+
+The command publishes `config/bog-sdk.php` (`--force` overwrites one published before) and, when you typed it at a
+terminal, asks whether you would like to star the repository on GitHub (default no). It asks nothing with
+`--no-interaction` or `--no-star`, when called from code, or when stdin or stdout is not a terminal, as in a deploy,
+a CI run or output sent to a log. If you put it in a Composer script, add `--no-star`.
+`php artisan vendor:publish --tag=bog-sdk-config` publishes the file alone.
 
 The public keys Bank of Georgia signs its Payments callbacks with ship with the SDK, the live one and the sandbox one; nothing has to be published. To check callbacks against a key file of your own, set `BOG_PAYMENTS_CALLBACK_KEY_PATH`.
 
@@ -896,6 +902,7 @@ src/
 │   ├── BonlineConnection.php        — One company's connection: name, accounts, currencies
 │   └── BonlineConnections.php       — The default and the named connections, read from config or env
 ├── 🖥️ Console/
+│   ├── InstallCommand.php           — Publishes the config file
 │   └── PublishAppleDomainAssociationCommand.php
 ├── 📝 Contracts/
 │   └── HttpClientContract.php       — Interface for HTTP client (get/post/put/patch/delete)
@@ -935,7 +942,7 @@ src/
 
 ## 🧪 Testing
 
-The SDK ships with **222 tests and 919 assertions** ✅
+The SDK ships with **231 tests and 975 assertions** ✅
 
 ```bash
 # Run tests

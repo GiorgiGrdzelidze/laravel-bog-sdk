@@ -6,6 +6,7 @@ namespace GiorgiGrdzelidze\BogSdk;
 
 use GiorgiGrdzelidze\BogSdk\Auth\TokenManager;
 use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
+use GiorgiGrdzelidze\BogSdk\Console\InstallCommand;
 use GiorgiGrdzelidze\BogSdk\Console\PublishAppleDomainAssociationCommand;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use Illuminate\Contracts\Cache\Repository as CacheRepository;
@@ -74,6 +75,7 @@ final class BogSdkServiceProvider extends ServiceProvider
             ], 'bog-sdk-config');
 
             $this->commands([
+                InstallCommand::class,
                 PublishAppleDomainAssociationCommand::class,
             ]);
         }
