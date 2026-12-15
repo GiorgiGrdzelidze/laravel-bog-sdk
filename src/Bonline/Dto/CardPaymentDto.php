@@ -11,8 +11,8 @@ use DateTimeImmutable;
  *
  * Bonline does not expose these as structured fields: each payment arrives as its own credit whose
  * nomination (older entries: EntryComment) reads like
- * "გადახდა - თარიღი: 15/10/2026 12:40:30; თანხა:GEL 254.45; საკომისიო: GEL 3.82; ბარათი: MC, 548888***8236;
- *  კოდი: 555349; ტერმინალის ID: POS1NB83; დეპოზ:POS1NB83R8Q; LUMINO;  ID:; მისამართი: ქავთარაძის 78".
+ * "გადახდა - თარიღი: 01/02/2026 10:15:00; თანხა:GEL 100.00; საკომისიო: GEL 1.50; ბარათი: MC, 520000***0000;
+ *  კოდი: 000002; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR01; SHOP;  ID:; მისამართი: სატესტო ქ. 1".
  * The credited amount is the gross amount minus the commission.
  */
 final readonly class CardPaymentDto

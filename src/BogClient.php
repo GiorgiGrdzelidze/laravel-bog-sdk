@@ -7,6 +7,8 @@ namespace GiorgiGrdzelidze\BogSdk;
 use GiorgiGrdzelidze\BogSdk\Billing\BillingClient;
 use GiorgiGrdzelidze\BogSdk\BogId\BogIdClient;
 use GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient;
+use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
+use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use GiorgiGrdzelidze\BogSdk\Installment\InstallmentClient;
 use GiorgiGrdzelidze\BogSdk\IPay\IPayClient;
@@ -23,7 +25,10 @@ use Illuminate\Http\Client\Factory;
  */
 final class BogClient
 {
-    private ?BonlineClient $bonlineClient = null;
+    /** @var array<string, BonlineClient> */
+    private array $bonlineClients = [];
+
+    private ?BonlineConnections $bonlineConnections = null;
 
     private ?PaymentsClient $paymentsClient = null;
 
@@ -48,13 +53,24 @@ final class BogClient
 
     /**
      * Get the Business Online (Bonline) client for accounts, statements, and rates.
+     *
+     * @param  string|null  $connection  The name of a connection under `bog-sdk.bonline.connections`; the default one when null or `default`.
+     *
+     * @throws BogConfigurationException When no connection of that name is configured.
      */
-    public function bonline(): BonlineClient
+    public function bonline(?string $connection = null): BonlineClient
     {
-        return $this->bonlineClient ??= new BonlineClient(
-            $this->http,
-            rtrim((string) ($this->config['bonline']['base_url'] ?? ''), '/'),
-        );
+        $settings = $this->bonlineConnections()->get($connection);
+
+        return $this->bonlineClients[$settings->name] ??= new BonlineClient($this->http, $settings->baseUrl, $settings);
+    }
+
+    /**
+     * The Business Online connections configured: the default one and every named one.
+     */
+    public function bonlineConnections(): BonlineConnections
+    {
+        return $this->bonlineConnections ??= new BonlineConnections($this->config);
     }
 
     /**
@@ -76,6 +92,8 @@ final class BogClient
 
     /**
      * Get the Billing client for payment creation, status, and cancellation.
+     *
+     * @deprecated since 1.4.0, to be removed in 2.0: Bank of Georgia's Billing is called by the bank, not by you. See BillingClient.
      */
     public function billing(): BillingClient
     {
@@ -91,6 +109,8 @@ final class BogClient
 
     /**
      * Get the iPay (legacy) client for checkout orders and subscriptions.
+     *
+     * @deprecated since 1.4.0: the bank no longer offers iPay. See IPayClient.
      */
     public function ipay(): IPayClient
     {
@@ -102,6 +122,8 @@ final class BogClient
 
     /**
      * Get the Installment client for calculator, checkout, and JS SDK config.
+     *
+     * @deprecated since 1.4.0: the bank has deprecated this API. See InstallmentClient.
      */
     public function installment(): InstallmentClient
     {
@@ -114,6 +136,8 @@ final class BogClient
 
     /**
      * Get the BOG-ID (OpenID Connect) client for SSO authentication.
+     *
+     * @deprecated since 1.4.0: does not match the bank's documentation. See BogIdClient.
      */
     public function bogId(): BogIdClient
     {

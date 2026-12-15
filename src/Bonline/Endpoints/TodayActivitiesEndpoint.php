@@ -15,6 +15,7 @@ final class TodayActivitiesEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -30,7 +31,7 @@ final class TodayActivitiesEndpoint
             .urlencode($accountNumber).'/'
             .urlencode($currency);
 
-        $data = $this->http->get('bonline', $url);
+        $data = $this->http->get($this->domain, $url);
 
         $records = array_is_list($data) ? $data : (array) ($data['Records'] ?? []);
 

@@ -157,12 +157,12 @@ final class BonlineTest extends TestCase
 
     public function test_today_activities_map_the_feeds_own_fields(): void
     {
-        $card = 'გადახდა - თარიღი: 16/10/2026 12:41:31; თანხა:GEL 212.25; საკომისიო: GEL 3.18; ბარათი: VISA, 411634***2444; კოდი: 531133; ტერმინალის ID: POS1NB83; დეპოზ:POS1NB83R9R; LUMINO;  ID:; მისამართი: ქავთარაძის 78';
+        $card = 'გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1';
         $this->fakeTokenAndEndpoint(
             'api-test.businessonline.ge/api/documents/v2/todayactivities/GE00BG0000000000000001/GEL',
             Http::response(['Records' => [
-                ['Id' => 127764475501, 'DocKey' => 49608711099, 'DocNo' => '11921057645', 'PostDate' => '2026-10-16T00:00:00', 'ValueDate' => '0001-01-01T00:00:00',
-                    'EntryType' => 'TRN', 'EntryComment' => $card, 'EntryCommentEn' => $card, 'Nomination' => $card, 'Credit' => 209.07, 'Debit' => 0, 'Amount' => 209.07, 'AmountBase' => 209.07,
+                ['Id' => 900000000001, 'DocKey' => 800000000001, 'DocNo' => '700000000001', 'PostDate' => '2026-10-16T00:00:00', 'ValueDate' => '0001-01-01T00:00:00',
+                    'EntryType' => 'TRN', 'EntryComment' => $card, 'EntryCommentEn' => $card, 'Nomination' => $card, 'Credit' => 49.25, 'Debit' => 0, 'Amount' => 49.25, 'AmountBase' => 49.25,
                     'PayerName' => 'შპს მაღაზია', 'PayerInn' => '405000000', 'Sender' => ['Name' => null, 'Inn' => null, 'AccountNumber' => null],
                     'Beneficiary' => ['Name' => 'შპს მაღაზია', 'Inn' => '405000000', 'AccountNumber' => 'GE00BG0000000000000001GEL', 'BankCode' => 'BAGAGE22']],
                 ['Id' => 2, 'DocKey' => 3, 'DocNo' => '4', 'PostDate' => '2026-10-16T00:00:00', 'ValueDate' => '2026-10-16T00:00:00', 'EntryType' => 'PMD',
@@ -177,8 +177,8 @@ final class BonlineTest extends TestCase
 
         $this->assertCount(3, $activities);
         $this->assertInstanceOf(TodayActivityDto::class, $activities[0]);
-        $this->assertSame(127764475501, $activities[0]->id);
-        $this->assertSame(209.07, $activities[0]->credit);
+        $this->assertSame(900000000001, $activities[0]->id);
+        $this->assertSame(49.25, $activities[0]->credit);
         $this->assertSame('2026-10-16T00:00:00', $activities[0]->postDate);
         $this->assertNull($activities[0]->valueDate);
         $this->assertSame('TRN', $activities[0]->entryType);
@@ -186,14 +186,14 @@ final class BonlineTest extends TestCase
         $this->assertTrue($activities[0]->isCredit());
         $payment = $activities[0]->cardPayment();
         $this->assertNotNull($payment);
-        $this->assertSame(212.25, $payment->amount);
-        $this->assertSame(209.07, $payment->netAmount());
-        $this->assertSame('2026-10-16 12:41:31', $payment->purchasedAt->format('Y-m-d H:i:s'));
+        $this->assertSame(50.00, $payment->amount);
+        $this->assertSame(49.25, $payment->netAmount());
+        $this->assertSame('2026-02-02 11:20:00', $payment->purchasedAt->format('Y-m-d H:i:s'));
         $this->assertSame('2026-10-16T00:00:00', $activities[1]->valueDate);
         $this->assertNull($activities[1]->cardPayment());
         $this->assertFalse($activities[2]->isCredit());
         $this->assertNull($activities[2]->cardPayment());
-        $this->assertSame(127764475501, $activities[0]->toArray()['Id']);
+        $this->assertSame(900000000001, $activities[0]->toArray()['Id']);
     }
 
     public function test_today_activities_accept_a_bare_list(): void
@@ -214,13 +214,13 @@ final class BonlineTest extends TestCase
         $base = 'api-test.businessonline.ge/api/statement/v2/GE00BG0000000000000001/GEL/';
         Http::fake([
             'account-test.bog.ge/*' => Http::response(['access_token' => 'bonline-token', 'expires_in' => 3600, 'token_type' => 'Bearer']),
-            $base.'2025-01-01/2025-12-31' => Http::response(['Id' => 4937843466048260, 'Count' => 2, 'TotalCount' => 5, 'Records' => [
+            $base.'2025-01-01/2025-12-31' => Http::response(['Id' => 1000000000000001, 'Count' => 2, 'TotalCount' => 5, 'Records' => [
                 $this->makeTxFields(['EntryId' => 1]), $this->makeTxFields(['EntryId' => 2]),
             ]]),
-            $base.'4937843466048260/2' => Http::response(['Id' => 4937843466069302, 'Count' => 2, 'TotalCount' => 5, 'Records' => [
+            $base.'1000000000000001/2' => Http::response(['Id' => 1000000000000002, 'Count' => 2, 'TotalCount' => 5, 'Records' => [
                 $this->makeTxFields(['EntryId' => 3]), $this->makeTxFields(['EntryId' => 4]),
             ]]),
-            $base.'4937843466048260/3' => Http::response(['Id' => 4937843466069302, 'Count' => 1, 'TotalCount' => 5, 'Records' => [
+            $base.'1000000000000001/3' => Http::response(['Id' => 1000000000000002, 'Count' => 1, 'TotalCount' => 5, 'Records' => [
                 $this->makeTxFields(['EntryId' => 5]),
             ]]),
             $base.'*' => Http::response(['Count' => 0, 'TotalCount' => 5, 'Records' => []]),
@@ -233,7 +233,7 @@ final class BonlineTest extends TestCase
         ), false));
 
         $this->assertSame([1, 2, 3, 4, 5], $ids);
-        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/4937843466048260/4'));
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/1000000000000001/4'));
     }
 
     public function test_statement_stream_stops_on_an_empty_page_even_if_total_count_is_higher(): void
@@ -352,7 +352,7 @@ final class BonlineTest extends TestCase
     {
         $this->fakeTokenAndEndpoint(
             'api-test.businessonline.ge/api/accounts/GE00BG0000000000000001/GEL',
-            Http::response(['AccountKey' => 11607228090, 'AvailableBalance' => 42631.22, 'CurrentBalance' => 42631.22, 'StatementBalance' => null]),
+            Http::response(['AccountKey' => 12345678901, 'AvailableBalance' => 1000.00, 'CurrentBalance' => 1000.00, 'StatementBalance' => null]),
         );
 
         /** @var BogClient $client */
@@ -362,10 +362,10 @@ final class BonlineTest extends TestCase
         $this->assertInstanceOf(BalanceDto::class, $balance);
         $this->assertSame('GE00BG0000000000000001', $balance->accountNumber);
         $this->assertSame('GEL', $balance->currency);
-        $this->assertSame(42631.22, $balance->availableBalance);
-        $this->assertSame(42631.22, $balance->currentBalance);
+        $this->assertSame(1000.00, $balance->availableBalance);
+        $this->assertSame(1000.00, $balance->currentBalance);
         $this->assertSame(0.0, $balance->blockedAmount);
-        $this->assertSame(11607228090, $balance->accountKey);
+        $this->assertSame(12345678901, $balance->accountKey);
         $this->assertNull($balance->statementBalance);
 
         Http::assertSent(fn ($r) => $r->url() === 'https://api-test.businessonline.ge/api/accounts/GE00BG0000000000000001/GEL');

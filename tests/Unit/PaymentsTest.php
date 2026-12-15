@@ -115,7 +115,7 @@ final class PaymentsTest extends TestCase
                 'purchase_units' => ['request_amount' => '12.34', 'currency_code' => 'GEL'],
                 'payment_detail' => [
                     'transfer_method' => ['key' => 'card', 'value' => 'card'],
-                    'transaction_id' => '230513868481',
+                    'transaction_id' => '230513868679',
                     'auth_code' => '',
                     'payment_option' => 'direct_debit',
                     'card_type' => 'mc',
@@ -138,7 +138,7 @@ final class PaymentsTest extends TestCase
         $this->assertSame(PaymentResponseCode::INSUFFICIENT_FUNDS, $details->responseCode());
         $this->assertSame('Payment declined due to insufficient funds in the account', $details->codeDescription);
         $this->assertSame('Payment declined due to insufficient funds in the account', $details->rejectReason);
-        $this->assertSame('230513868481', $details->transactionId);
+        $this->assertSame('230513868679', $details->transactionId);
         $this->assertNull($details->authCode);
         $this->assertSame('mc', $details->cardType);
         $this->assertSame('direct_debit', $details->paymentOption);

@@ -14,6 +14,7 @@ final class AccountsEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -23,7 +24,7 @@ final class AccountsEndpoint
      */
     public function checkInn(string $inn): array
     {
-        return $this->http->post('bonline', $this->baseUrl.'/accounts/checkInn', [
+        return $this->http->post($this->domain, $this->baseUrl.'/accounts/checkInn', [
             'Inn' => $inn,
         ]);
     }

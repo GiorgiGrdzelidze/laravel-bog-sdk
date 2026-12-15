@@ -8,6 +8,9 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
  * Payments endpoint for Apple Pay payment completion.
+ *
+ * @deprecated since 1.4.0: the bank completes an Apple Pay order with POST /ecommerce/orders/{order_id}/payment
+ *             and an apple_pay_token (https://api.bog.ge/docs/en/payments/external-orders/complete-external-applepay). To be replaced in 2.0.
  */
 final class ApplePayEndpoint
 {

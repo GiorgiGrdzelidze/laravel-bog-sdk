@@ -14,6 +14,7 @@ final class SummaryEndpoint
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
+        private readonly string $domain = 'bonline',
     ) {}
 
     /**
@@ -31,7 +32,7 @@ final class SummaryEndpoint
             .urlencode($currency).'/'
             .$statementId;
 
-        return $this->http->get('bonline', $url);
+        return $this->http->get($this->domain, $url);
     }
 
     /**
@@ -51,6 +52,6 @@ final class SummaryEndpoint
             .urlencode($startDate).'/'
             .urlencode($endDate);
 
-        return $this->http->get('bonline', $url);
+        return $this->http->get($this->domain, $url);
     }
 }

@@ -18,6 +18,7 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
  *
  * Provides lazy-loaded access to account balance, statements,
  * today's activities, currency rates, summary, and requisites endpoints.
+ * Each client reads with the login of one connection: see connection().
  */
 final class BonlineClient
 {
@@ -35,17 +36,35 @@ final class BonlineClient
 
     private ?RequisitesEndpoint $requisitesEndpoint = null;
 
+    private readonly BonlineConnection $connection;
+
+    /**
+     * @param  BonlineConnection|null  $connection  The connection whose login signs the requests; the default one when null.
+     */
     public function __construct(
         private readonly HttpClient $http,
         private readonly string $baseUrl,
-    ) {}
+        ?BonlineConnection $connection = null,
+    ) {
+        $this->connection = $connection ?? new BonlineConnection(BonlineConnection::DEFAULT, BonlineConnections::DOMAIN, $baseUrl, [], null, 'GEL', []);
+    }
+
+    /**
+     * The connection this client reads with: its name and the accounts and currencies configured for it. A client
+     * built by hand without one reads with the default login, and its connection holds only the name, domain and
+     * base URL, with no accounts or currencies and GEL as its default currency: take Bog::bonline()->connection() for the configured accounts and currencies.
+     */
+    public function connection(): BonlineConnection
+    {
+        return $this->connection;
+    }
 
     /**
      * Get the accounts endpoint (INN check).
      */
     public function accounts(): AccountsEndpoint
     {
-        return $this->accountsEndpoint ??= new AccountsEndpoint($this->http, $this->baseUrl);
+        return $this->accountsEndpoint ??= new AccountsEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -53,7 +72,7 @@ final class BonlineClient
      */
     public function statement(): StatementEndpoint
     {
-        return $this->statementEndpoint ??= new StatementEndpoint($this->http, $this->baseUrl);
+        return $this->statementEndpoint ??= new StatementEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -61,7 +80,7 @@ final class BonlineClient
      */
     public function todayActivities(): TodayActivitiesEndpoint
     {
-        return $this->todayActivitiesEndpoint ??= new TodayActivitiesEndpoint($this->http, $this->baseUrl);
+        return $this->todayActivitiesEndpoint ??= new TodayActivitiesEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -69,7 +88,7 @@ final class BonlineClient
      */
     public function summary(): SummaryEndpoint
     {
-        return $this->summaryEndpoint ??= new SummaryEndpoint($this->http, $this->baseUrl);
+        return $this->summaryEndpoint ??= new SummaryEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -77,7 +96,7 @@ final class BonlineClient
      */
     public function balance(): BalanceEndpoint
     {
-        return $this->balanceEndpoint ??= new BalanceEndpoint($this->http, $this->baseUrl);
+        return $this->balanceEndpoint ??= new BalanceEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -85,7 +104,7 @@ final class BonlineClient
      */
     public function currencyRates(): CurrencyRatesEndpoint
     {
-        return $this->currencyRatesEndpoint ??= new CurrencyRatesEndpoint($this->http, $this->baseUrl);
+        return $this->currencyRatesEndpoint ??= new CurrencyRatesEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 
     /**
@@ -93,6 +112,6 @@ final class BonlineClient
      */
     public function requisites(): RequisitesEndpoint
     {
-        return $this->requisitesEndpoint ??= new RequisitesEndpoint($this->http, $this->baseUrl);
+        return $this->requisitesEndpoint ??= new RequisitesEndpoint($this->http, $this->baseUrl, $this->connection->domain);
     }
 }

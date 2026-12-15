@@ -234,7 +234,7 @@ final class DtoMappingTest extends TestCase
             ],
             'payment_detail' => [
                 'transfer_method' => ['key' => 'card', 'value' => 'card'],
-                'payer_identifier' => '548888****0843',
+                'payer_identifier' => '520000****0000',
                 'card_type' => 'visa',
                 'request_rrn' => '111',
             ],
@@ -247,7 +247,7 @@ final class DtoMappingTest extends TestCase
         $this->assertSame(99.0, $dto->transferAmount);
         $this->assertSame('GEL', $dto->currency);
         $this->assertSame('card', $dto->paymentMethod);
-        $this->assertSame('548888****0843', $dto->cardMask);
+        $this->assertSame('520000****0000', $dto->cardMask);
         $this->assertSame('111', $dto->rrn);
     }
 
@@ -361,10 +361,10 @@ final class DtoMappingTest extends TestCase
 
     public function test_identity_assurance_dto_roundtrip(): void
     {
-        $data = ['verified' => true, 'first_name' => 'Giorgi', 'last_name' => 'G', 'confidence' => 'HIGH'];
+        $data = ['verified' => true, 'first_name' => 'Test', 'last_name' => 'B', 'confidence' => 'HIGH'];
         $dto = IdentityAssuranceDto::fromArray($data);
         $this->assertTrue($dto->verified);
-        $this->assertSame('Giorgi', $dto->firstName);
+        $this->assertSame('Test', $dto->firstName);
         $this->assertSame($data, $dto->toArray());
     }
 

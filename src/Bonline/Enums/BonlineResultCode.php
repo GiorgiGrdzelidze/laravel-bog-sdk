@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Enums;
 
+/**
+ * @deprecated since 1.4.0: these codes are not the bank's; its published result codes are numeric document codes
+ *             (https://api.bog.ge/docs/en/bonline/result/result-codes). An error's own code is in BogHttpException::$bogErrorCode.
+ */
 enum BonlineResultCode: string
 {
     case SUCCESS = '0';

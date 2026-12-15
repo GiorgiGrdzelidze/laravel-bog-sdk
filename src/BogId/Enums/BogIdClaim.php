@@ -18,7 +18,8 @@ enum BogIdClaim: string
         return match ($this) {
             self::FPI => 'Full personal info',
             self::DI => 'Document info',
-            self::BI => 'Bank info',
+            // the bank's BOG-ID documentation (now only archived) names BI "Birth info"
+            self::BI => 'Birth info',
             self::CI => 'Contact info',
             self::BPI => 'Basic personal info',
             self::PI => 'Personal info',

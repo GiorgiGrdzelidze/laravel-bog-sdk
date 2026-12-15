@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
+
 // Payments environment: 'sandbox' targets the *-sandbox.bog.ge hosts, anything
 // else targets production. Explicit *_URL overrides below always take precedence.
 $paymentsSandbox = env('BOG_PAYMENTS_ENV', 'live') === 'sandbox';
@@ -28,6 +30,12 @@ return [
         'default_account' => env('BOG_BONLINE_DEFAULT_ACCOUNT'),
         'default_currency' => env('BOG_BONLINE_DEFAULT_CURRENCY', 'GEL'),
         'currencies' => array_filter(explode(',', env('BOG_BONLINE_CURRENCIES', ''))),
+        // Named connections, one for each further company read: Bog::bonline('name'). BOG_BONLINE_CONNECTIONS=first,second
+        // names them, and each takes BOG_BONLINE_{NAME}_CLIENT_ID, _CLIENT_SECRET, _ACCOUNTS, _DEFAULT_ACCOUNT, _CURRENCIES
+        // and optionally _DEFAULT_CURRENCY, _BASE_URL, _TOKEN_URL (left empty, the default connection's are used). A name
+        // is lower-case letters, digits and underscores. They may also be written out here, keyed by name.
+        // a copy of this file left behind after the package is removed still loads
+        'connections' => class_exists(BonlineConnections::class) ? BonlineConnections::fromEnvironment() : [],
     ],
 
     'payments' => [
@@ -83,5 +91,8 @@ return [
         'token_url' => env('BOG_OB_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
         'client_id' => env('BOG_OB_CLIENT_ID'),
         'client_secret' => env('BOG_OB_CLIENT_SECRET'),
+        // A local copy of the Apple Pay domain association file. Left empty, bog-sdk:publish-apple-domain-association
+        // downloads the bank's own (https://webstatic.bog.ge/apple-developer-merchantid-domain-association).
+        'apple_pay_domain_association_source' => env('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH'),
     ],
 ];
