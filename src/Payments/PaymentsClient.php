@@ -9,16 +9,14 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\OrderCallbackDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Endpoints\ApplePayEndpoint;
 use GiorgiGrdzelidze\BogSdk\Payments\Endpoints\CardChargesEndpoint;
-use GiorgiGrdzelidze\BogSdk\Payments\Endpoints\GooglePayEndpoint;
 use GiorgiGrdzelidze\BogSdk\Payments\Endpoints\OrdersEndpoint;
-use GiorgiGrdzelidze\BogSdk\Payments\Endpoints\SplitPaymentEndpoint;
 use GiorgiGrdzelidze\BogSdk\Support\SignatureVerifier;
 
 /**
  * BOG Payments v1 API client.
  *
- * Provides access to e-commerce orders, card charges, split payments,
- * Apple Pay, Google Pay, and callback signature verification.
+ * Provides access to e-commerce orders, saved cards, Apple Pay acceptance and callback signature verification.
+ * A split payment and a Google Pay token are part of the order request (OrderConfigDto).
  */
 final class PaymentsClient
 {
@@ -26,11 +24,7 @@ final class PaymentsClient
 
     private ?CardChargesEndpoint $cardChargesEndpoint = null;
 
-    private ?SplitPaymentEndpoint $splitPaymentEndpoint = null;
-
     private ?ApplePayEndpoint $applePayEndpoint = null;
-
-    private ?GooglePayEndpoint $googlePayEndpoint = null;
 
     public function __construct(
         private readonly HttpClient $http,
@@ -39,7 +33,7 @@ final class PaymentsClient
     ) {}
 
     /**
-     * Get the orders endpoint for creating, querying, refunding, and confirming orders.
+     * Get the orders endpoint for creating, querying, refunding, and confirming orders, and paying by a saved card.
      */
     public function orders(): OrdersEndpoint
     {
@@ -47,9 +41,7 @@ final class PaymentsClient
     }
 
     /**
-     * Get the card charges endpoint for saved card and subscription charges.
-     *
-     * Its charge() and subscription() are deprecated since 1.4.0; deleteCard() matches the bank's documentation.
+     * Get the saved-card endpoint: save a card on an order, charge it automatically, delete it.
      */
     public function cardCharges(): CardChargesEndpoint
     {
@@ -57,33 +49,11 @@ final class PaymentsClient
     }
 
     /**
-     * Get the split payment endpoint for distributing payments across accounts.
-     *
-     * @deprecated since 1.4.0: see SplitPaymentEndpoint.
-     */
-    public function splitPayment(): SplitPaymentEndpoint
-    {
-        return $this->splitPaymentEndpoint ??= new SplitPaymentEndpoint($this->http, $this->baseUrl);
-    }
-
-    /**
-     * Get the Apple Pay endpoint for completing Apple Pay payments.
-     *
-     * @deprecated since 1.4.0: see ApplePayEndpoint.
+     * Get the Apple Pay endpoint for accepting a payment made on the business's own page.
      */
     public function applePay(): ApplePayEndpoint
     {
         return $this->applePayEndpoint ??= new ApplePayEndpoint($this->http, $this->baseUrl);
-    }
-
-    /**
-     * Get the Google Pay endpoint for completing Google Pay payments.
-     *
-     * @deprecated since 1.4.0: see GooglePayEndpoint.
-     */
-    public function googlePay(): GooglePayEndpoint
-    {
-        return $this->googlePayEndpoint ??= new GooglePayEndpoint($this->http, $this->baseUrl);
     }
 
     /**
@@ -92,16 +62,18 @@ final class PaymentsClient
      * @param  string  $rawBody  The raw request body from the callback.
      * @param  string  $signatureHeader  The Callback-Signature header value (base64-encoded).
      *
-     * @throws BogInvalidSignatureException If the signature is invalid or body is not JSON.
+     * @throws BogInvalidSignatureException If the signature is invalid or the body is not a JSON object.
      */
     public function verifyCallback(string $rawBody, string $signatureHeader): OrderCallbackDto
     {
         $this->signatureVerifier->verifyOrFail($rawBody, $signatureHeader);
 
-        $data = json_decode($rawBody, true);
-        if (! is_array($data)) {
-            throw new BogInvalidSignatureException('Callback body is not valid JSON.');
+        // read as an object first: an empty list and an empty object are the same array
+        if (! json_decode($rawBody) instanceof \stdClass) {
+            throw new BogInvalidSignatureException('Callback body is not a JSON object.');
         }
+        /** @var array<string, mixed> $data */
+        $data = json_decode($rawBody, true);
 
         return OrderCallbackDto::fromArray($data);
     }

@@ -13,7 +13,7 @@ use GiorgiGrdzelidze\BogSdk\OpenBanking\Identity\Dto\IdentityRequestDto;
  * Open Banking identity verification client.
  *
  * @deprecated since 1.4.0: the bank documents no /identity/v1/assurance endpoint; its identity assurance is an
- *             OpenID Connect redirect flow with mutual TLS (https://api.bog.ge/docs/en/obidentity/process). To be replaced in 2.0.
+ *             OpenID Connect redirect flow with mutual TLS (https://api.bog.ge/docs/en/obidentity/process). Kept unchanged in 2.0.
  */
 final class IdentityClient
 {

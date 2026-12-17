@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Payments\Endpoints;
 
+use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentValidationException;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
+use GiorgiGrdzelidze\BogSdk\Payments\Dto\ApplePayPaymentDto;
+use GiorgiGrdzelidze\BogSdk\Payments\Support\Headers;
 
 /**
- * Payments endpoint for Apple Pay payment completion.
+ * Payments endpoint for Apple Pay from the business's own page or app.
  *
- * @deprecated since 1.4.0: the bank completes an Apple Pay order with POST /ecommerce/orders/{order_id}/payment
- *             and an apple_pay_token (https://api.bog.ge/docs/en/payments/external-orders/complete-external-applepay). To be replaced in 2.0.
+ * The order is created with payment_method ['apple_pay'] and config.apple_pay.external true
+ * (OrderConfigDto::$applePayExternal); its answer carries Apple's result and the address accept() posts to.
  */
 final class ApplePayEndpoint
 {
@@ -20,13 +23,27 @@ final class ApplePayEndpoint
     ) {}
 
     /**
-     * Complete an Apple Pay payment with the provided token data.
+     * Complete an Apple Pay payment started on the business's own page.
      *
-     * @param  array<string, mixed>  $paymentData  Apple Pay token and order data.
-     * @return array<string, mixed>
+     * @param  string  $orderId  The order created for the payment.
+     * @param  string  $applePayToken  The whole string the Apple Pay SDK gave, unchanged.
+     * @param  string|null  $idempotencyKey  UUID v4; a repeated request with the same key is not carried out twice.
+     *
+     * @throws BogPaymentValidationException For an empty token.
      */
-    public function complete(array $paymentData): array
+    public function accept(string $orderId, string $applePayToken, ?string $idempotencyKey = null): ApplePayPaymentDto
     {
-        return $this->http->post('payments', $this->baseUrl.'/applepay/complete', $paymentData);
+        if ($applePayToken === '') {
+            throw new BogPaymentValidationException('Accepting an Apple Pay payment needs the apple_pay_token.');
+        }
+
+        $data = $this->http->post(
+            'payments',
+            $this->baseUrl.'/ecommerce/orders/'.$orderId.'/payment',
+            ['apple_pay_token' => $applePayToken],
+            Headers::of($idempotencyKey),
+        );
+
+        return ApplePayPaymentDto::fromArray($data);
     }
 }

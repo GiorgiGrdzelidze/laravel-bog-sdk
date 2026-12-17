@@ -14,7 +14,7 @@ use Illuminate\Http\Client\Factory;
  *
  * @deprecated since 1.4.0: does not match the bank's documentation, whose realm is bog-id and whose customer data
  *             comes from GET https://bogid.bog.ge/v1/customer-data, not from /userinfo. The bank no longer publishes those
- *             pages; an archived copy: https://web.archive.org/web/20260722234305/https://api.bog.ge/docs/en/bogid/userinfo. To be replaced in 2.0.
+ *             pages; an archived copy: https://web.archive.org/web/20260722234305/https://api.bog.ge/docs/en/bogid/userinfo. Kept unchanged in 2.0.
  */
 final class BogIdClient
 {

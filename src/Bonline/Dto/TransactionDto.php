@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Dto;
 
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
+
 /**
  * A single transaction record from a Bonline statement.
  */
@@ -46,42 +48,43 @@ final readonly class TransactionDto
     ) {}
 
     /**
-     * Create a TransactionDto from the Bonline API response.
+     * Create a TransactionDto from the Bonline API response. Keys are read in PascalCase or camelCase; the nested
+     * sender and beneficiary details always come out with PascalCase keys.
      *
      * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): self
     {
         return new self(
-            entryDate: (string) ($data['EntryDate'] ?? ''),
-            entryDocumentNumber: (string) ($data['EntryDocumentNumber'] ?? ''),
-            entryAccountNumber: (string) ($data['EntryAccountNumber'] ?? ''),
-            entryAmountDebit: (float) ($data['EntryAmountDebit'] ?? 0),
-            entryAmountDebitBase: (float) ($data['EntryAmountDebitBase'] ?? 0),
-            entryAmountCredit: (float) ($data['EntryAmountCredit'] ?? 0),
-            entryAmountCreditBase: isset($data['EntryAmountCreditBase']) ? (float) $data['EntryAmountCreditBase'] : null,
-            entryAmountBase: (float) ($data['EntryAmountBase'] ?? 0),
-            entryAmount: (float) ($data['EntryAmount'] ?? 0),
-            entryComment: (string) ($data['EntryComment'] ?? ''),
-            documentProductGroup: (string) ($data['DocumentProductGroup'] ?? ''),
-            documentValueDate: (string) ($data['DocumentValueDate'] ?? ''),
-            senderDetails: (array) ($data['SenderDetails'] ?? []),
-            beneficiaryDetails: (array) ($data['BeneficiaryDetails'] ?? []),
-            documentTreasuryCode: $data['DocumentTreasuryCode'] ?? null,
-            documentNomination: (string) ($data['DocumentNomination'] ?? ''),
-            documentInformation: (string) ($data['DocumentInformation'] ?? ''),
-            documentSourceAmount: (float) ($data['DocumentSourceAmount'] ?? 0),
-            documentSourceCurrency: (string) ($data['DocumentSourceCurrency'] ?? ''),
-            documentDestinationAmount: (float) ($data['DocumentDestinationAmount'] ?? 0),
-            documentDestinationCurrency: (string) ($data['DocumentDestinationCurrency'] ?? ''),
-            documentReceiveDate: (string) ($data['DocumentReceiveDate'] ?? ''),
-            documentRate: isset($data['DocumentRate']) ? (float) $data['DocumentRate'] : null,
-            documentKey: (int) ($data['DocumentKey'] ?? 0),
-            entryId: (int) ($data['EntryId'] ?? 0),
-            documentPayerName: (string) ($data['DocumentPayerName'] ?? ''),
-            documentPayerInn: (string) ($data['DocumentPayerInn'] ?? ''),
-            docComment: (string) ($data['DocComment'] ?? ''),
-            authDate: $data['AuthDate'] ?? null,
+            entryDate: (string) Keys::pick($data, 'EntryDate', ''),
+            entryDocumentNumber: (string) Keys::pick($data, 'EntryDocumentNumber', ''),
+            entryAccountNumber: (string) Keys::pick($data, 'EntryAccountNumber', ''),
+            entryAmountDebit: (float) Keys::pick($data, 'EntryAmountDebit', 0),
+            entryAmountDebitBase: (float) Keys::pick($data, 'EntryAmountDebitBase', 0),
+            entryAmountCredit: (float) Keys::pick($data, 'EntryAmountCredit', 0),
+            entryAmountCreditBase: Keys::pick($data, 'EntryAmountCreditBase') !== null ? (float) Keys::pick($data, 'EntryAmountCreditBase') : null,
+            entryAmountBase: (float) Keys::pick($data, 'EntryAmountBase', 0),
+            entryAmount: (float) Keys::pick($data, 'EntryAmount', 0),
+            entryComment: (string) Keys::pick($data, 'EntryComment', ''),
+            documentProductGroup: (string) Keys::pick($data, 'DocumentProductGroup', ''),
+            documentValueDate: (string) Keys::pick($data, 'DocumentValueDate', ''),
+            senderDetails: Keys::pascal((array) Keys::pick($data, 'SenderDetails', [])),
+            beneficiaryDetails: Keys::pascal((array) Keys::pick($data, 'BeneficiaryDetails', [])),
+            documentTreasuryCode: Keys::pick($data, 'DocumentTreasuryCode'),
+            documentNomination: (string) Keys::pick($data, 'DocumentNomination', ''),
+            documentInformation: (string) Keys::pick($data, 'DocumentInformation', ''),
+            documentSourceAmount: (float) Keys::pick($data, 'DocumentSourceAmount', 0),
+            documentSourceCurrency: (string) Keys::pick($data, 'DocumentSourceCurrency', ''),
+            documentDestinationAmount: (float) Keys::pick($data, 'DocumentDestinationAmount', 0),
+            documentDestinationCurrency: (string) Keys::pick($data, 'DocumentDestinationCurrency', ''),
+            documentReceiveDate: (string) Keys::pick($data, 'DocumentReceiveDate', ''),
+            documentRate: Keys::pick($data, 'DocumentRate') !== null ? (float) Keys::pick($data, 'DocumentRate') : null,
+            documentKey: (int) Keys::pick($data, 'DocumentKey', 0),
+            entryId: (int) Keys::pick($data, 'EntryId', 0),
+            documentPayerName: (string) Keys::pick($data, 'DocumentPayerName', ''),
+            documentPayerInn: (string) Keys::pick($data, 'DocumentPayerInn', ''),
+            docComment: (string) Keys::pick($data, 'DocComment', ''),
+            authDate: Keys::pick($data, 'AuthDate'),
         );
     }
 

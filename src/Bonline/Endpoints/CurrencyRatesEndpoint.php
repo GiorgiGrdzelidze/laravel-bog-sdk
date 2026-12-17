@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Endpoints;
 
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CrossRateDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CurrencyRateDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\RateDetailsDto;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
@@ -23,8 +25,8 @@ final class CurrencyRatesEndpoint
     /**
      * Get commercial exchange rates for common currencies.
      *
-     * The BOG API only supports per-currency lookups, so this fetches
-     * rates for USD, EUR, GBP (or a custom list) and returns them all.
+     * A convenience of the SDK, not an operation of the bank: the bank answers one currency at a time, so this
+     * makes one commercial() request for each of USD, EUR, GBP (or a custom list) and returns them all.
      *
      * @param  string[]  $currencies  ISO 4217 codes to fetch (defaults to USD, EUR, GBP).
      * @return CurrencyRateDto[]
@@ -49,7 +51,7 @@ final class CurrencyRatesEndpoint
             $this->baseUrl.'/rates/commercial/'.urlencode($currency),
         );
 
-        return CurrencyRateDto::fromArray(array_merge($data, ['Currency' => $currency]));
+        return CurrencyRateDto::fromArray($data, $currency);
     }
 
     /**
@@ -68,6 +70,45 @@ final class CurrencyRatesEndpoint
         );
 
         return (float) trim($body, " \t\n\r\0\x0B\"");
+    }
+
+    /**
+     * Get every rate of a currency against the lari in one request: the National Bank's, the standard buy and sell,
+     * and the digital-channel buy and sell. GET api/v2/rates/{currency}.
+     *
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/rate-details) and not yet
+     * checked against the live bank.
+     *
+     * @param  string  $currency  ISO 4217 currency code (e.g. USD, EUR).
+     */
+    public function details(string $currency): RateDetailsDto
+    {
+        $data = $this->http->get(
+            $this->domain,
+            $this->baseUrl.'/v2/rates/'.urlencode($currency),
+        );
+
+        return RateDetailsDto::fromArray($data, $currency);
+    }
+
+    /**
+     * Get the digital-channel rate of the sell currency against the buy currency, with the base currency the rate
+     * is expressed against. GET api/v2/crossrates/{sellCurrency}/{buyCurrency}.
+     *
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/cross-rates) and not yet
+     * checked against the live bank.
+     *
+     * @param  string  $sellCurrency  ISO 4217 code of the currency to sell.
+     * @param  string  $buyCurrency  ISO 4217 code of the currency to buy.
+     */
+    public function crossRateV2(string $sellCurrency, string $buyCurrency): CrossRateDto
+    {
+        $data = $this->http->get(
+            $this->domain,
+            $this->baseUrl.'/v2/crossrates/'.urlencode($sellCurrency).'/'.urlencode($buyCurrency),
+        );
+
+        return CrossRateDto::fromArray($data);
     }
 
     /**

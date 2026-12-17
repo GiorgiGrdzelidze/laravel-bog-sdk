@@ -6,10 +6,14 @@ namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
 use GiorgiGrdzelidze\BogSdk\BogClient;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\BalanceDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CrossRateDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CurrencyRateDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\RateDetailsDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\StatementPageDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Dto\StatementSummaryDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\TodayActivityDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\TransactionDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
 use GiorgiGrdzelidze\BogSdk\Tests\TestCase;
 use Illuminate\Support\Facades\Http;
 
@@ -303,49 +307,233 @@ final class BonlineTest extends TestCase
         $this->assertSame([1001, 1002], array_map(fn (TransactionDto $t) => $t->entryId, $page));
     }
 
+    /**
+     * The sample of the bank's page, https://api.bog.ge/docs/en/bonline/statement/summary, value for value. The
+     * sample prints one timestamp for all its dates and the same day twice; here each date is a day after the last
+     * and the second day carries on the numbers, so that no two fields hold the same value.
+     *
+     * @return array<string, mixed>
+     */
+    private function documentedSummary(): array
+    {
+        return [
+            'GlobalSummary' => [
+                'AccountNumber' => 'sample string 1',
+                'Currency' => 'sample string 2',
+                'StartDate' => '2021-06-21T10:43:17.358503+04:00',
+                'EndDate' => '2021-06-22T10:43:17.358503+04:00',
+                'PeriodStartDate' => '2021-06-23T10:43:17.358503+04:00',
+                'PeriodEndDate' => '2021-06-24T10:43:17.358503+04:00',
+                'InAmount' => 7.0,
+                'InAmountBase' => 8.0,
+                'InRate' => 9.0,
+                'OutAmount' => 10.0,
+                'OutAmountBase' => 11.0,
+                'OutRate' => 12.0,
+                'CreditSum' => 13.0,
+                'DebitSum' => 14.0,
+            ],
+            'DailySummaries' => [
+                ['Balance' => 1.0, 'BalanceBase' => 2.0, 'CreditSum' => 3.0, 'DebitSum' => 4.0, 'Rate' => 5.0, 'EntryCount' => 6, 'Date' => '2021-06-25T10:43:17.358503+04:00'],
+                ['Balance' => 15.0, 'BalanceBase' => 16.0, 'CreditSum' => 17.0, 'DebitSum' => 18.0, 'Rate' => 19.0, 'EntryCount' => 20, 'Date' => '2021-06-26T10:43:17.358503+04:00'],
+            ],
+        ];
+    }
+
+    public function test_the_summary_fixture_holds_a_different_value_in_every_field(): void
+    {
+        $values = [];
+        $summary = $this->documentedSummary();
+        array_walk_recursive($summary, function (mixed $value) use (&$values): void {
+            $values[] = is_string($value) ? $value : (float) $value;
+        });
+
+        $this->assertCount(28, $values);
+        $this->assertSame($values, array_values(array_unique($values, SORT_REGULAR)));
+    }
+
     public function test_summary(): void
     {
         $this->fakeTokenAndEndpoint(
             'api-test.businessonline.ge/api/statement/summary/GE00BG0000000000000001/GEL/12345',
-            Http::response([
-                'GlobalSummary' => [
-                    'OpeningBalance' => 1000.00,
-                    'ClosingBalance' => 1234.56,
-                    'DebitTurnover' => 500.00,
-                    'CreditTurnover' => 734.56,
-                ],
-                'DailySummaries' => [],
-            ]),
+            Http::response($this->documentedSummary()),
         );
 
         /** @var BogClient $client */
         $client = $this->app->make(BogClient::class);
         $summary = $client->bonline()->summary()->get('GE00BG0000000000000001', 'GEL', 12345);
 
-        $this->assertIsArray($summary);
-        $this->assertArrayHasKey('GlobalSummary', $summary);
-        $this->assertEquals(1000.00, $summary['GlobalSummary']['OpeningBalance']);
-        $this->assertEquals(1234.56, $summary['GlobalSummary']['ClosingBalance']);
+        $this->assertInstanceOf(StatementSummaryDto::class, $summary);
+        $this->assertSame('sample string 1', $summary->globalSummary->accountNumber);
+        $this->assertSame('sample string 2', $summary->globalSummary->currency);
+        $this->assertSame('2021-06-21T10:43:17.358503+04:00', $summary->globalSummary->startDate);
+        $this->assertSame('2021-06-22T10:43:17.358503+04:00', $summary->globalSummary->endDate);
+        $this->assertSame('2021-06-23T10:43:17.358503+04:00', $summary->globalSummary->periodStartDate);
+        $this->assertSame('2021-06-24T10:43:17.358503+04:00', $summary->globalSummary->periodEndDate);
+        $this->assertSame(7.0, $summary->globalSummary->inAmount);
+        $this->assertSame(8.0, $summary->globalSummary->inAmountBase);
+        $this->assertSame(9.0, $summary->globalSummary->inRate);
+        $this->assertSame(10.0, $summary->globalSummary->outAmount);
+        $this->assertSame(11.0, $summary->globalSummary->outAmountBase);
+        $this->assertSame(12.0, $summary->globalSummary->outRate);
+        $this->assertSame(13.0, $summary->globalSummary->creditSum);
+        $this->assertSame(14.0, $summary->globalSummary->debitSum);
+        $this->assertCount(2, $summary->dailySummaries);
+        $this->assertSame(1.0, $summary->dailySummaries[0]->balance);
+        $this->assertSame(2.0, $summary->dailySummaries[0]->balanceBase);
+        $this->assertSame(3.0, $summary->dailySummaries[0]->creditSum);
+        $this->assertSame(4.0, $summary->dailySummaries[0]->debitSum);
+        $this->assertSame(5.0, $summary->dailySummaries[0]->rate);
+        $this->assertSame(6, $summary->dailySummaries[0]->entryCount);
+        $this->assertSame('2021-06-25T10:43:17.358503+04:00', $summary->dailySummaries[0]->date);
+        $this->assertSame(15.0, $summary->dailySummaries[1]->balance);
+        $this->assertSame(16.0, $summary->dailySummaries[1]->balanceBase);
+        $this->assertSame(17.0, $summary->dailySummaries[1]->creditSum);
+        $this->assertSame(18.0, $summary->dailySummaries[1]->debitSum);
+        $this->assertSame(19.0, $summary->dailySummaries[1]->rate);
+        $this->assertSame(20, $summary->dailySummaries[1]->entryCount);
+        $this->assertSame('2021-06-26T10:43:17.358503+04:00', $summary->dailySummaries[1]->date);
+        $this->assertSame($this->documentedSummary(), $summary->toArray());
+
+        Http::assertSent(fn ($r) => $r->method() === 'GET'
+            && $r->url() === 'https://api-test.businessonline.ge/api/statement/summary/GE00BG0000000000000001/GEL/12345');
     }
 
-    public function test_summary_for_period(): void
+    public function test_summary_for_period_asks_the_documented_address_and_reads_the_camel_case_of_its_sample(): void
     {
-        $this->fakeTokenAndEndpoint(
-            'api-test.businessonline.ge/api/statement/v2/summary/GE00BG0000000000000001/GEL/2025-01-01/2025-01-31',
-            Http::response([
-                'GlobalSummary' => [
-                    'OpeningBalance' => 1000.00,
-                    'ClosingBalance' => 1234.56,
-                ],
-            ]),
-        );
+        $camel = ['globalSummary' => [], 'dailySummaries' => []];
+        foreach ($this->documentedSummary()['GlobalSummary'] as $key => $value) {
+            $camel['globalSummary'][lcfirst($key)] = $value;
+        }
+        foreach ($this->documentedSummary()['DailySummaries'] as $day) {
+            $camel['dailySummaries'][] = array_combine(array_map('lcfirst', array_keys($day)), $day);
+        }
+        $this->fakeTokenAndEndpoint('api-test.businessonline.ge/api/*', Http::response($camel));
 
         /** @var BogClient $client */
         $client = $this->app->make(BogClient::class);
         $summary = $client->bonline()->summary()->forPeriod('GE00BG0000000000000001', 'GEL', '2025-01-01', '2025-01-31');
 
-        $this->assertIsArray($summary);
-        $this->assertArrayHasKey('GlobalSummary', $summary);
+        $this->assertEquals(StatementSummaryDto::fromArray($this->documentedSummary()), $summary);
+        $this->assertSame($this->documentedSummary(), $summary->toArray());
+        // GET api/v2/statement/summary/{accountNumber}/{currency}/{startDate}/{endDate}, as the bank's page prints it
+        $asked = Http::recorded(fn ($r) => str_contains($r->url(), 'businessonline'))->map(fn ($pair) => $pair[0]->method().' '.$pair[0]->url())->values()->all();
+        $this->assertSame(['GET https://api-test.businessonline.ge/api/v2/statement/summary/GE00BG0000000000000001/GEL/2025-01-01/2025-01-31'], $asked);
+    }
+
+    public function test_a_summary_day_that_is_not_an_object_is_skipped(): void
+    {
+        $days = $this->documentedSummary()['DailySummaries'];
+        $summary = StatementSummaryDto::fromArray(['DailySummaries' => [$days[0], 'not a day', null, 5, $days[1]]]);
+
+        $this->assertCount(2, $summary->dailySummaries);
+        $this->assertSame([0, 1], array_keys($summary->dailySummaries));
+        $this->assertSame(6, $summary->dailySummaries[0]->entryCount);
+        $this->assertSame(20, $summary->dailySummaries[1]->entryCount);
+
+        $this->assertSame([], StatementSummaryDto::fromArray(['DailySummaries' => 'none'])->dailySummaries);
+    }
+
+    public function test_a_summary_with_nothing_in_it_has_no_invented_numbers(): void
+    {
+        $summary = StatementSummaryDto::fromArray([]);
+
+        $this->assertSame('', $summary->globalSummary->accountNumber);
+        $this->assertNull($summary->globalSummary->inAmount);
+        $this->assertNull($summary->globalSummary->startDate);
+        $this->assertSame([], $summary->dailySummaries);
+    }
+
+    public function test_rate_details_as_the_bank_documents_them(): void
+    {
+        $this->fakeTokenAndEndpoint(
+            'api-test.businessonline.ge/api/v2/rates/USD',
+            Http::response(['nbgRate' => 2.7000, 'standardBuyRate' => 2.6500, 'standardSellRate' => 2.7500, 'digitalBuyRate' => 2.6600, 'digitalSellRate' => 2.7400]),
+        );
+
+        /** @var BogClient $client */
+        $client = $this->app->make(BogClient::class);
+        $rates = $client->bonline()->currencyRates()->details('USD');
+
+        $this->assertInstanceOf(RateDetailsDto::class, $rates);
+        $this->assertSame('USD', $rates->currency);
+        $this->assertSame(2.70, $rates->nbgRate);
+        $this->assertSame(2.65, $rates->standardBuyRate);
+        $this->assertSame(2.75, $rates->standardSellRate);
+        $this->assertSame(2.66, $rates->digitalBuyRate);
+        $this->assertSame(2.74, $rates->digitalSellRate);
+        $this->assertSame(
+            ['currency' => 'USD', 'nbgRate' => 2.70, 'standardBuyRate' => 2.65, 'standardSellRate' => 2.75, 'digitalBuyRate' => 2.66, 'digitalSellRate' => 2.74],
+            $rates->toArray(),
+        );
+        $this->assertEquals($rates, RateDetailsDto::fromArray(['NbgRate' => 2.70, 'StandardBuyRate' => 2.65, 'StandardSellRate' => 2.75, 'DigitalBuyRate' => 2.66, 'DigitalSellRate' => 2.74], 'USD'));
+        $this->assertNull(RateDetailsDto::fromArray([], 'USD')->nbgRate);
+        // what toArray() gave reads back, the currency with it
+        $this->assertEquals($rates, RateDetailsDto::fromArray($rates->toArray()));
+        $this->assertSame('USD', RateDetailsDto::fromArray(['Currency' => 'EUR'], 'USD')->currency);
+        $this->assertSame('', RateDetailsDto::fromArray([])->currency);
+
+        Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->url() === 'https://api-test.businessonline.ge/api/v2/rates/USD');
+    }
+
+    public function test_cross_rate_v2_as_the_bank_documents_it(): void
+    {
+        $this->fakeTokenAndEndpoint(
+            'api-test.businessonline.ge/api/v2/crossrates/USD/EUR',
+            Http::response(['rate' => 0.9200, 'baseCcy' => 'USD']),
+        );
+
+        /** @var BogClient $client */
+        $client = $this->app->make(BogClient::class);
+        $rate = $client->bonline()->currencyRates()->crossRateV2('USD', 'EUR');
+
+        $this->assertInstanceOf(CrossRateDto::class, $rate);
+        $this->assertSame(0.92, $rate->rate);
+        $this->assertSame('USD', $rate->baseCcy);
+        $this->assertSame(['rate' => 0.92, 'baseCcy' => 'USD'], $rate->toArray());
+        $this->assertEquals($rate, CrossRateDto::fromArray(['Rate' => 0.92, 'BaseCcy' => 'USD']));
+
+        // an answer without a rate has no rate, not a rate of nought
+        $empty = CrossRateDto::fromArray([]);
+        $this->assertNull($empty->rate);
+        $this->assertNull($empty->baseCcy);
+        $this->assertSame(['rate' => null, 'baseCcy' => null], $empty->toArray());
+        $this->assertSame(0.0, CrossRateDto::fromArray(['rate' => 0])->rate);
+
+        Http::assertSent(fn ($r) => $r->method() === 'GET' && $r->url() === 'https://api-test.businessonline.ge/api/v2/crossrates/USD/EUR');
+    }
+
+    public function test_statement_with_revaluation_asks_the_documented_address(): void
+    {
+        $this->fakeTokenAndEndpoint(
+            'api-test.businessonline.ge/api/v2/statement/*',
+            Http::response(['id' => 77, 'count' => 1, 'totalCount' => 1, 'records' => [
+                ['entryId' => 5, 'entryAmountCredit' => 12.5, 'senderDetails' => ['name' => 'Sender']],
+            ]]),
+        );
+
+        /** @var BogClient $client */
+        $client = $this->app->make(BogClient::class);
+        $statement = $client->bonline()->statement();
+        $from = new \DateTimeImmutable('2025-01-01');
+        $to = new \DateTimeImmutable('2025-01-31');
+
+        $page = $statement->withRevaluation($from, $to, 'GEL', 'GE00BG0000000000000001');
+        $statement->withRevaluation($from, $to, 'GEL', 'GE00BG0000000000000001', includeToday: true, orderByDate: true, take: 50, revaluation: false);
+
+        $this->assertSame('77', $page->id);
+        $this->assertSame(1, $page->totalCount);
+        $this->assertSame(5, $page->records[0]->entryId);
+        $this->assertSame('Sender', $page->records[0]->senderName());
+
+        $base = 'https://api-test.businessonline.ge/api/v2/statement/GE00BG0000000000000001/GEL/2025-01-01/2025-01-31';
+        $asked = Http::recorded(fn ($r) => str_contains($r->url(), '/v2/statement/'))->map(fn ($pair) => $pair[0]->method().' '.$pair[0]->url())->values()->all();
+        $this->assertSame([
+            'GET '.$base.'/false/false?revaluation=true',
+            'GET '.$base.'/true/true?take=50&revaluation=false',
+        ], $asked);
+        // the reads production depends on keep the address they always had
+        Http::assertNotSent(fn ($r) => str_contains($r->url(), '/statement/v2/'));
     }
 
     public function test_balance(): void
@@ -416,8 +604,9 @@ final class BonlineTest extends TestCase
         $rate = $client->bonline()->currencyRates()->commercial('USD');
 
         $this->assertInstanceOf(CurrencyRateDto::class, $rate);
-        $this->assertSame(2.65, $rate->buyRate);
-        $this->assertSame(2.72, $rate->sellRate);
+        $this->assertSame('USD', $rate->currency);
+        $this->assertSame(2.65, $rate->buy);
+        $this->assertSame(2.72, $rate->sell);
     }
 
     public function test_currency_rates_list(): void
@@ -439,9 +628,9 @@ final class BonlineTest extends TestCase
 
         $this->assertCount(3, $rates);
         $this->assertInstanceOf(CurrencyRateDto::class, $rates[0]);
-        $this->assertSame(2.65, $rates[0]->buyRate);
-        $this->assertSame(2.88, $rates[1]->buyRate);
-        $this->assertSame(3.30, $rates[2]->buyRate);
+        $this->assertSame(2.65, $rates[0]->buy);
+        $this->assertSame(2.88, $rates[1]->buy);
+        $this->assertSame(3.30, $rates[2]->buy);
     }
 
     public function test_currency_rates_cross_rate(): void
@@ -491,5 +680,40 @@ final class BonlineTest extends TestCase
         $this->assertIsArray($requisites);
         $this->assertSame('Bank of Georgia', $requisites['BankName']);
         $this->assertSame('BAGAGE22', $requisites['SwiftCode']);
+    }
+
+    public function test_where_both_cases_of_a_key_are_present_every_read_takes_the_same_one(): void
+    {
+        // PascalCase wins when it holds a value
+        $this->assertSame('Pascal', Keys::pick(['Name' => 'Pascal', 'name' => 'camel'], 'Name'));
+        $this->assertSame(['Name' => 'Pascal'], Keys::pascal(['Name' => 'Pascal', 'name' => 'camel']));
+        $this->assertSame(['Name' => 'Pascal'], Keys::pascal(['name' => 'camel', 'Name' => 'Pascal']));
+        $this->assertSame(['Name' => ''], Keys::pascal(['Name' => '', 'name' => 'camel']));
+
+        // a null PascalCase value gives way to the camelCase one, in pick() and in pascal() alike
+        $this->assertSame('camel', Keys::pick(['Name' => null, 'name' => 'camel'], 'Name'));
+        $this->assertSame(['Name' => 'camel', 'Inn' => '1'], Keys::pascal(['Name' => null, 'Inn' => '1', 'name' => 'camel']));
+        $this->assertSame(['Name' => 'camel', 'Inn' => '1'], Keys::pascal(['name' => 'camel', 'Inn' => '1', 'Name' => null]));
+        $this->assertSame(['Name' => null], Keys::pascal(['Name' => null, 'name' => null]));
+        $this->assertSame(['Name' => null], Keys::pascal(['Name' => null]));
+        $this->assertSame([0 => 'a', 'Name' => 'x'], Keys::pascal([0 => 'a', 'name' => 'x']));
+
+        // an envelope with both Records and records
+        $page = StatementPageDto::fromArray(['Id' => 1, 'Records' => [$this->makeTxFields(['EntryId' => 1])], 'records' => [$this->makeTxFields(['EntryId' => 2])]]);
+        $this->assertSame([1], array_map(fn (TransactionDto $t) => $t->entryId, $page->records));
+        $page = StatementPageDto::fromArray(['Id' => 1, 'Records' => null, 'records' => [$this->makeTxFields(['EntryId' => 2])]]);
+        $this->assertSame([2], array_map(fn (TransactionDto $t) => $t->entryId, $page->records));
+
+        // a nested Name and name: the property, the name read from it and toArray() agree
+        $transaction = TransactionDto::fromArray($this->makeTxFields(['SenderDetails' => ['Name' => null, 'name' => 'camel sender', 'Inn' => '111']]));
+        $this->assertSame(['Name' => 'camel sender', 'Inn' => '111'], $transaction->senderDetails);
+        $this->assertSame('camel sender', $transaction->senderName());
+
+        $activity = TodayActivityDto::fromArray(['Id' => 7, 'Nomination' => null, 'nomination' => 'camel nomination', 'Sender' => ['Name' => null, 'name' => 'camel sender']]);
+        $this->assertSame('camel nomination', $activity->nomination);
+        $this->assertSame('camel nomination', $activity->toArray()['Nomination']);
+        $this->assertSame(['Name' => 'camel sender'], $activity->sender);
+        $this->assertSame(['Name' => 'camel sender'], $activity->toArray()['Sender']);
+        $this->assertArrayNotHasKey('nomination', $activity->toArray());
     }
 }

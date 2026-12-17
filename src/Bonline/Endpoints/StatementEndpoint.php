@@ -8,6 +8,7 @@ use DateTimeInterface;
 use Generator;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\StatementPageDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\TransactionDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
@@ -50,6 +51,50 @@ final class StatementEndpoint
     }
 
     /**
+     * Generate a statement that can include revaluation records and today's operations (first page, up to 1000
+     * records): GET api/v2/statement/{accountNumber}/{currency}/{startDate}/{endDate}/{includeToday}/{orderByDate}.
+     *
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/statement/statementV2Revaluation)
+     * and not yet checked against the live bank. The bank calls the two path flags optional without saying how to
+     * leave them out, so both are always sent. Whether page() reads further pages of a statement generated here
+     * is not checked either. Limited to one request a minute for an account and currency.
+     *
+     * @param  DateTimeInterface  $from  Period start date.
+     * @param  DateTimeInterface  $to  Period end date.
+     * @param  string  $currency  ISO 4217 currency code.
+     * @param  string  $accountNumber  IBAN account number.
+     * @param  bool  $includeToday  Include today's operations.
+     * @param  bool  $orderByDate  Order the records by date.
+     * @param  int|null  $take  A limit on the number of records; not sent when null.
+     * @param  bool  $revaluation  Show revaluation records.
+     */
+    public function withRevaluation(
+        DateTimeInterface $from,
+        DateTimeInterface $to,
+        string $currency,
+        string $accountNumber,
+        bool $includeToday = false,
+        bool $orderByDate = false,
+        ?int $take = null,
+        bool $revaluation = true,
+    ): StatementPageDto {
+        $url = $this->baseUrl.'/v2/statement/'
+            .urlencode($accountNumber).'/'
+            .urlencode($currency).'/'
+            .$from->format('Y-m-d').'/'
+            .$to->format('Y-m-d').'/'
+            .($includeToday ? 'true' : 'false').'/'
+            .($orderByDate ? 'true' : 'false');
+
+        $query = ['revaluation' => $revaluation ? 'true' : 'false'];
+        if ($take !== null) {
+            $query = ['take' => $take] + $query;
+        }
+
+        return StatementPageDto::fromArray($this->http->get($this->domain, $url, $query));
+    }
+
+    /**
      * Fetch a specific page from an already-generated statement.
      *
      * Pages must be fetched sequentially (no skipping). Bonline answers with the same
@@ -74,7 +119,7 @@ final class StatementEndpoint
             .$pageNumber;
 
         $data = $this->http->get($this->domain, $url);
-        $records = array_is_list($data) ? $data : (array) ($data['Records'] ?? []);
+        $records = array_is_list($data) ? $data : (array) Keys::pick($data, 'Records', []);
 
         return array_map(
             static fn (array $record): TransactionDto => TransactionDto::fromArray($record),
@@ -87,6 +132,10 @@ final class StatementEndpoint
      *
      * Fetches the first page, then loads subsequent pages sequentially until TotalCount
      * records have been yielded (Count is only the size of the current page, at most 1000).
+     *
+     * The bank documents one statement-by-period request a minute for an account and currency, and each call of
+     * this method makes one. A call too soon is answered 429: the BogHttpException then carries the seconds to wait
+     * in $retryAfter. The SDK does not wait or try again by itself.
      *
      * @param  DateTimeInterface  $from  Period start date.
      * @param  DateTimeInterface  $to  Period end date.

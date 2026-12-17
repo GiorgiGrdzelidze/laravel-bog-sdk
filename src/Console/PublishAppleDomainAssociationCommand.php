@@ -29,7 +29,9 @@ final class PublishAppleDomainAssociationCommand extends Command
      */
     public function handle(Factory $http): int
     {
-        $path = trim((string) config('bog-sdk.open_banking.apple_pay_domain_association_source'));
+        // before 2.0 the path was kept under open_banking: a value set there is still read
+        $path = trim((string) (config('bog-sdk.payments.apple_pay_domain_association_source')
+            ?: config('bog-sdk.open_banking.apple_pay_domain_association_source')));
 
         if ($path !== '') {
             if (! is_file($path)) {

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Payments\Dto;
 
 /**
- * Buyer information for a payment order (optional).
+ * Buyer information for an order request (optional). The buyer of the payment details is an OrderBuyerDto.
  */
 final readonly class BuyerDto
 {
@@ -16,7 +16,7 @@ final readonly class BuyerDto
     ) {}
 
     /**
-     * @param  array<string, mixed>  $data
+     * @param  array<string, mixed>  $data  A buyer in the shape of the order request.
      */
     public static function fromArray(array $data): self
     {

@@ -40,6 +40,25 @@ enum PaymentResponseCode: int
     }
 
     /**
+     * The case whose description, English or Georgian, is exactly this text; null when there is none.
+     */
+    public static function fromDescription(?string $text): ?self
+    {
+        $text = trim((string) $text);
+        if ($text === '') {
+            return null;
+        }
+
+        foreach (self::cases() as $case) {
+            if ($text === $case->english() || $text === $case->georgian()) {
+                return $case;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The bank's own wording of the code: Georgian for a locale starting with 'ka' (ka, ka_GE), English otherwise.
      */
     public function description(string $locale = 'en'): string

@@ -35,10 +35,12 @@ final class BogSdkServiceProvider extends ServiceProvider
         if (is_array($bonline) && ! array_key_exists('connections', $bonline)) {
             config(['bog-sdk.bonline.connections' => BonlineConnections::fromEnvironment()]);
         }
-        // the same for the Apple Pay file's path, which a config file published before 1.4.0 has no key for
-        $openBanking = config('bog-sdk.open_banking');
-        if (is_array($openBanking) && ! array_key_exists('apple_pay_domain_association_source', $openBanking)) {
-            config(['bog-sdk.open_banking.apple_pay_domain_association_source' => Env::get('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH')]);
+        // the same for the Apple Pay file's path: a config file published by 1.4 keeps it under open_banking, an older
+        // one has no key for it at all
+        $payments = config('bog-sdk.payments');
+        if (is_array($payments) && ! array_key_exists('apple_pay_domain_association_source', $payments)) {
+            config(['bog-sdk.payments.apple_pay_domain_association_source' => config('bog-sdk.open_banking.apple_pay_domain_association_source')
+                ?? Env::get('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH')]);
         }
 
         $this->app->singleton(TokenManager::class, function ($app): TokenManager {

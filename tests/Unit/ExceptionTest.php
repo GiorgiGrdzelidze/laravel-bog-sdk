@@ -5,19 +5,19 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogAuthenticationException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogBillingException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogBonlineException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogHttpException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogIdException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogInstallmentException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogInvalidSignatureException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogIPayException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogOpenBankingException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentDeclinedException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentValidationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogSdkException;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentResponseCode;
+use GuzzleHttp\Psr7\Response as PsrResponse;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
 final class ExceptionTest extends TestCase
@@ -30,12 +30,8 @@ final class ExceptionTest extends TestCase
             new BogAuthenticationException('test'),
             new BogInvalidSignatureException('test'),
             new BogBonlineException('0001', 'Invalid credentials'),
-            new BogPaymentException('test', '100', 'Success'),
-            new BogPaymentDeclinedException('test'),
+            new BogPaymentDeclinedException(new BogHttpException(400), PaymentResponseCode::CARD_EXPIRED),
             new BogPaymentValidationException('test'),
-            new BogBillingException('VALIDATION_ERROR', 'Bad request'),
-            new BogIPayException('test'),
-            new BogInstallmentException('test'),
             new BogIdException('test'),
             new BogOpenBankingException('test'),
         ];
@@ -71,20 +67,107 @@ final class ExceptionTest extends TestCase
         $this->assertStringContainsString('Account not found', $e->getMessage());
     }
 
-    public function test_billing_exception_carries_details(): void
+    public function test_a_declined_payment_is_the_http_error_it_came_as(): void
     {
-        $e = new BogBillingException('VALIDATION_ERROR', 'Bad request', ['field' => 'amount']);
-        $this->assertSame('VALIDATION_ERROR', $e->errorCode);
-        $this->assertSame(['field' => 'amount'], $e->details);
+        $answer = $this->failed(400, '{"message":"Payment declined because the card has expired"}', ['x-correlationid' => '0HN7-abc']);
+        $declined = new BogPaymentDeclinedException($answer, PaymentResponseCode::CARD_EXPIRED);
+
+        $this->assertInstanceOf(BogHttpException::class, $declined);
+        $this->assertSame(PaymentResponseCode::CARD_EXPIRED, $declined->responseCode);
+        $this->assertSame(400, $declined->status);
+        $this->assertSame(400, $declined->getCode());
+        $this->assertSame($answer->body, $declined->body);
+        $this->assertSame('https://api.bog.ge/x', $declined->url);
+        $this->assertSame('Payment declined because the card has expired', $declined->bogMessage);
+        $this->assertSame('0HN7-abc', $declined->correlationId);
+        $this->assertNull($declined->retryAfter);
+        $this->assertSame($answer, $declined->getPrevious());
+        $this->assertSame($answer->getMessage(), $declined->getMessage());
     }
 
-    public function test_payment_exception_hierarchy(): void
+    public function test_a_declined_payment_keeps_everything_the_http_error_carried(): void
     {
-        $declined = new BogPaymentDeclinedException('Declined', '106');
-        $validation = new BogPaymentValidationException('Invalid', '200');
+        $body = '{"error":{"code":"E7"},"message":"Payment declined because the card has expired"}';
+        $answer = $this->failed(400, $body, ['x-correlationid' => '0HN7-abc', 'Retry-After' => '12']);
+        $declined = new BogPaymentDeclinedException($answer, PaymentResponseCode::CARD_EXPIRED);
 
-        $this->assertInstanceOf(BogPaymentException::class, $declined);
-        $this->assertInstanceOf(BogPaymentException::class, $validation);
-        $this->assertSame('106', $declined->responseCode);
+        $this->assertSame(12, $declined->retryAfter);
+        $this->assertSame('E7', $declined->bogErrorCode);
+        $this->assertSame('Payment declined because the card has expired', $declined->bogMessage);
+        $this->assertSame('0HN7-abc', $declined->correlationId);
+        $this->assertSame(400, $declined->status);
+        $this->assertSame($body, $declined->body);
+    }
+
+    public function test_a_validation_error_is_not_an_http_error(): void
+    {
+        $this->assertNotContains(BogHttpException::class, class_parents(new BogPaymentValidationException('Invalid')));
+    }
+
+    /**
+     * @param  array<string, string>  $headers
+     */
+    private function failed(int $status, string $body, array $headers = []): BogHttpException
+    {
+        return BogHttpException::fromResponse(new Response(new PsrResponse($status, $headers, $body)), 'https://api.bog.ge/x');
+    }
+
+    public function test_http_exception_carries_the_banks_own_message(): void
+    {
+        $e = $this->failed(400, '{"message":"Payment declined because the card has expired"}');
+
+        $this->assertSame(400, $e->status);
+        $this->assertSame('Payment declined because the card has expired', $e->bogMessage);
+        $this->assertSame('{"message":"Payment declined because the card has expired"}', $e->body);
+        $this->assertNull($e->bogErrorCode);
+        $this->assertNull($e->retryAfter);
+        $this->assertNull($e->correlationId);
+
+        $this->assertNull($this->failed(500, 'Internal Server Error')->bogMessage);
+        $this->assertNull($this->failed(400, '{"message":{"text":"nested"}}')->bogMessage);
+        $this->assertNull($this->failed(400, '{"message":""}')->bogMessage);
+        $this->assertNull($this->failed(400, '"message"')->bogMessage);
+    }
+
+    public function test_http_exception_keeps_the_code_it_always_read(): void
+    {
+        $this->assertSame('E1', $this->failed(400, '{"error":{"code":"E1"},"message":"bad"}')->bogErrorCode);
+        $this->assertSame('17', $this->failed(400, '{"ResultCode":17}')->bogErrorCode);
+        $this->assertSame('BOG HTTP error 400 for https://api.bog.ge/x (code: E1)', $this->failed(400, '{"error":{"code":"E1"},"message":"bad"}')->getMessage());
+    }
+
+    public function test_http_exception_carries_the_seconds_to_wait_of_a_429(): void
+    {
+        $e = $this->failed(429, '', ['Retry-After' => '37']);
+        $this->assertSame(429, $e->status);
+        $this->assertSame(37, $e->retryAfter);
+
+        $this->assertSame(0, $this->failed(429, '', ['retry-after' => '0'])->retryAfter);
+        $this->assertNull($this->failed(429, '')->retryAfter);
+        $this->assertSame(30, $this->failed(429, '', ['Retry-After' => '30'])->retryAfter);
+
+        // HTTP also allows a date, in one of its three forms
+        Carbon::setTestNow('2026-12-18 10:00:00 UTC');
+        try {
+            $this->assertSame(60, $this->failed(429, '', ['Retry-After' => 'Fri, 18 Dec 2026 10:01:00 GMT'])->retryAfter);
+            $this->assertSame(90, $this->failed(429, '', ['Retry-After' => 'Fri, 18 Dec 2026 10:01:30 GMT'])->retryAfter);
+            $this->assertSame(60, $this->failed(429, '', ['Retry-After' => 'Friday, 18-Dec-26 10:01:00 GMT'])->retryAfter);
+            $this->assertSame(60, $this->failed(429, '', ['Retry-After' => 'Fri Dec 18 10:01:00 2026'])->retryAfter);
+            $this->assertSame(0, $this->failed(429, '', ['Retry-After' => 'Fri, 18 Dec 2026 09:00:00 GMT'])->retryAfter);
+
+            // what is neither a count of seconds nor such a date is no time to wait
+            foreach (['-1', '-5', '+60', '1.5', 'tomorrow', 'now', '10:00', 'soon', '2026-12-18 10:01:00', 'Mon, 18 Dec 2026 10:01:00 GMT', 'Fri, 32 Dec 2026 10:01:00 GMT', 'Fri, 18 Dec 2026 10:01:00 GMT and more'] as $other) {
+                $this->assertNull($this->failed(429, '', ['Retry-After' => $other])->retryAfter, $other);
+            }
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_http_exception_carries_the_banks_id_of_the_request(): void
+    {
+        $this->assertSame('0HN7-abc', $this->failed(404, '', ['x-correlationid' => '0HN7-abc'])->correlationId);
+        $this->assertSame('0HN7-abc', $this->failed(404, '', ['X-CorrelationId' => '0HN7-abc'])->correlationId);
+        $this->assertNull($this->failed(404, '', ['x-correlationid' => ''])->correlationId);
     }
 }
