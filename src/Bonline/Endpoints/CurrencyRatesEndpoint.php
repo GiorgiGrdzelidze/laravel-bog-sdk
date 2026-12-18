@@ -76,8 +76,8 @@ final class CurrencyRatesEndpoint
      * Get every rate of a currency against the lari in one request: the National Bank's, the standard buy and sell,
      * and the digital-channel buy and sell. GET api/v2/rates/{currency}.
      *
-     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/rate-details) and not yet
-     * checked against the live bank.
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/rate-details); the
+     * live bank answered it as documented on 2026-12-18.
      *
      * @param  string  $currency  ISO 4217 currency code (e.g. USD, EUR).
      */
@@ -95,8 +95,8 @@ final class CurrencyRatesEndpoint
      * Get the digital-channel rate of the sell currency against the buy currency, with the base currency the rate
      * is expressed against. GET api/v2/crossrates/{sellCurrency}/{buyCurrency}.
      *
-     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/cross-rates) and not yet
-     * checked against the live bank.
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/rates/cross-rates); the
+     * live bank answered it as documented on 2026-12-18.
      *
      * @param  string  $sellCurrency  ISO 4217 code of the currency to sell.
      * @param  string  $buyCurrency  ISO 4217 code of the currency to buy.

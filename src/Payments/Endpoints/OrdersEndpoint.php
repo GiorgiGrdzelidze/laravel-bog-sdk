@@ -109,7 +109,8 @@ final class OrdersEndpoint
     }
 
     /**
-     * Reject a pre-authorized (capture=manual) order in full and release the blocked amount.
+     * Reject a pre-authorized (capture=manual) order in full and release the blocked amount. On the sandbox
+     * the order's status was "refunded" afterwards.
      *
      * @param  string|null  $description  Reason for the rejection.
      * @param  string|null  $idempotencyKey  UUID v4; a repeated request with the same key is not carried out twice.

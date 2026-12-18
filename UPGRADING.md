@@ -105,7 +105,7 @@ new CreateOrderRequestDto(/* ... */ saveCard: SaveCardType::RECURRENT);    // la
 new CreateOrderRequestDto(/* ... */ saveCard: SaveCardType::SUBSCRIPTION); // automatic charges
 ```
 
-`saveCard: true` or `false` is a `TypeError`; leave the argument out for no saving. `saveCardToDate` is gone: the bank documents no such field.
+`saveCard: true` or `false` is a `TypeError`; leave the argument out for no saving. `saveCardToDate` is gone: the bank documents no such field. On the sandbox this field alone, as `recurrent`, did not save the card on the one order tried; see [the save-card calls](#asking-the-bank-to-save-the-card) below.
 
 ### Requests are checked when they are built
 
@@ -236,7 +236,7 @@ $charge = Bog::payments()->cardCharges()->chargeAutomatically(
 );
 ```
 
-There is no amount and no currency: the bank takes them, with the basket and the buyer, from the parent order. The answer has an `id` and a `detailsUrl`, and no `redirectUrl`.
+There is no amount and no currency: the bank takes them, with the basket and the buyer, from the parent order. The answer has an `id` and a `detailsUrl`, and no `redirectUrl`. An answer is not yet a payment: on the sandbox a charge the bank then refused was still answered 201, so read the order's details or wait for its callback.
 
 ### Asking the bank to save the card
 
@@ -247,7 +247,7 @@ Bog::payments()->cardCharges()->saveCardForRecurring($order->id); // PUT /orders
 Bog::payments()->cardCharges()->saveCardForAutomatic($order->id); // PUT /orders/{order_id}/subscriptions
 ```
 
-The bank's documentation does not say how these calls relate to `save_card` in the order request.
+The bank's documentation does not say how these calls relate to `save_card` in the order request. On the sandbox a call alone saved the card, and `save_card` `recurrent` alone, on the one order tried, did not; both together were not tried.
 
 ### Deleting a saved card
 
@@ -259,7 +259,7 @@ $answer = Bog::payments()->cardCharges()->deleteCard($parentOrderId); // array
 Bog::payments()->cardCharges()->deleteCard($parentOrderId);           // void
 ```
 
-The bank documents a 202 with no body, so there is nothing to return. A failure still throws `BogHttpException`. Code that read the returned array must stop doing so.
+The bank documents a 202 with no body, and its sandbox sent only a note that the request was received, so there is nothing to return. A failure still throws `BogHttpException`. Code that read the returned array must stop doing so.
 
 ## 6. Split, Google Pay, Apple Pay
 
@@ -454,7 +454,7 @@ $summary->toArray()['GlobalSummary']['CreditSum']; // the 1.x shape, PascalCase 
 
 `summary()->get()` returns the same type. A number or a date the answer does not hold is null.
 
-`summary()->forPeriod()` also asks another address: `api/v2/statement/summary/{account}/{currency}/{start}/{end}`, the one the bank documents, where 1.x asked `api/statement/v2/summary/...`. It is written from the bank's documentation and has not been checked against the live bank. A test of yours that fakes the old address must fake the new one.
+`summary()->forPeriod()` also asks another address: `api/v2/statement/summary/{account}/{currency}/{start}/{end}`, the one the bank documents, where 1.x asked `api/statement/v2/summary/...`. The live bank answered it on 2026-12-18 with the keys of the documentation's sample. A test of yours that fakes the old address must fake the new one.
 
 ### Unchanged
 

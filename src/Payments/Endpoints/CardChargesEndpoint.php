@@ -29,7 +29,8 @@ final class CardChargesEndpoint
      * Call it after the order request and before sending the customer to the payment page; the card is
      * saved when the card payment succeeds, under this order's id. The bank answers 202; its documentation
      * shows no body, its sandbox sends a small JSON one, and this method returns nothing either way.
-     * The docs do not say how this call relates to save_card in the order request.
+     * The docs do not say how this call relates to save_card in the order request; on the sandbox this call
+     * saved the card and save_card alone, on the one order tried, did not.
      *
      * @param  string|null  $idempotencyKey  UUID v4; a repeated request with the same key is not carried out twice.
      */
@@ -57,6 +58,8 @@ final class CardChargesEndpoint
      *
      * Amount, currency, buyer and the rest are those of the parent order; only the two values below can
      * be given, and each falls back to the parent order's when left out. The answer has no redirect address.
+     * An answer is not a payment: on the sandbox a charge the bank then refused was still answered 201, and
+     * the refusal stood in the new order's details.
      *
      * @param  string  $parentOrderId  The order the card was saved on for automatic payments.
      * @param  string|null  $callbackUrl  Where the bank reports the outcome.
@@ -86,7 +89,8 @@ final class CardChargesEndpoint
     }
 
     /**
-     * Delete the card saved on an order. The bank documents a 202 with no body; this method returns nothing.
+     * Delete the card saved on an order. The bank documents a 202 with no body, its sandbox sends a small JSON
+     * one, and this method returns nothing either way.
      *
      * @param  string  $parentOrderId  The order the card was saved on.
      * @param  string|null  $idempotencyKey  UUID v4; a repeated request with the same key is not carried out twice.

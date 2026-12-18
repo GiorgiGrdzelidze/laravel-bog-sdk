@@ -39,8 +39,9 @@ final class SummaryEndpoint
      * Get statement summary for a date range (v2 - no statementId needed):
      * GET api/v2/statement/summary/{accountNumber}/{currency}/{startDate}/{endDate}.
      *
-     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/statement/summaryV2) and not yet
-     * checked against the live bank. The bank documents one such request a minute for an account and currency.
+     * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/statement/summaryV2); the
+     * live bank answered it with the keys of the documentation's sample on 2026-12-18. The bank documents one such
+     * request a minute for an account and currency.
      *
      * @param  string  $accountNumber  IBAN account number.
      * @param  string  $currency  ISO 4217 currency code.

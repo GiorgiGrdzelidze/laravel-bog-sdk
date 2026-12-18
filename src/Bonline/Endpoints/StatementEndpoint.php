@@ -55,9 +55,10 @@ final class StatementEndpoint
      * records): GET api/v2/statement/{accountNumber}/{currency}/{startDate}/{endDate}/{includeToday}/{orderByDate}.
      *
      * Written from the bank's documentation (https://api.bog.ge/docs/en/bonline/statement/statementV2Revaluation)
-     * and not yet checked against the live bank. The bank calls the two path flags optional without saying how to
-     * leave them out, so both are always sent. Whether page() reads further pages of a statement generated here
-     * is not checked either. Limited to one request a minute for an account and currency.
+     * and run once against the live bank on 2026-12-18: it answered with the keys of the documentation's sample,
+     * but a take of 2 came back with every record of the period. The bank calls the two path flags optional
+     * without saying how to leave them out, so both are always sent. Whether page() reads further pages of a
+     * statement generated here is not checked. Limited to one request a minute for an account and currency.
      *
      * @param  DateTimeInterface  $from  Period start date.
      * @param  DateTimeInterface  $to  Period end date.
@@ -65,7 +66,7 @@ final class StatementEndpoint
      * @param  string  $accountNumber  IBAN account number.
      * @param  bool  $includeToday  Include today's operations.
      * @param  bool  $orderByDate  Order the records by date.
-     * @param  int|null  $take  A limit on the number of records; not sent when null.
+     * @param  int|null  $take  Documented as a records limit, which the live bank did not apply; not sent when null.
      * @param  bool  $revaluation  Show revaluation records.
      */
     public function withRevaluation(

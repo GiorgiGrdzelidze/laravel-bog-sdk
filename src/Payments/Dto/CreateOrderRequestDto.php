@@ -31,7 +31,7 @@ final readonly class CreateOrderRequestDto
      * @param  array<PaymentMethod|string>  $paymentMethods  Empty: every method the business has activated is offered. Each one named must be activated.
      * @param  int|null  $ttl  Minutes the order can be paid for, 2 to 1440; the bank's default is 15.
      * @param  CaptureMethod|string|null  $capture  'manual' blocks the amount until it is confirmed or rejected.
-     * @param  SaveCardType|null  $saveCard  Save the paying card: for later payments by the customer (recurrent) or for automatic charges (subscription).
+     * @param  SaveCardType|null  $saveCard  Ask to save the paying card: recurrent for the customer's later payments, subscription for automatic charges. Alone it saved no card on the sandbox.
      * @param  OrderConfigDto|array<string, mixed>|null  $config  An array is sent as it is.
      * @param  float|null  $deliveryAmount  purchase_units.delivery.amount.
      * @param  float|null  $totalDiscountAmount  purchase_units.total_discount_amount.

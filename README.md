@@ -21,7 +21,7 @@ Written from [Bank of Georgia's API documentation](https://api.bog.ge/docs).
 | API | What the SDK does | Checked against |
 |-----|-------------------|-----------------|
 | **Payments** | Order request, payment details, refund, pre-authorization approve and reject, saved cards (save, pay, charge automatically, delete), split payments, installment and campaign settings, Google Pay and Apple Pay from your own page, callback signatures | The bank's documentation, and its sandbox on 2026-12-18 for the calls listed under [Sandbox](#sandbox-payments) |
-| **Business Online** | Balance, statement with paging, today's activities, statement summary, currency rates; several companies, each with its own login | Balance, statement and today's activities were checked against the live bank for 1.1.0 and are unchanged. Calls added or re-addressed in 2.0 are marked "from the bank's documentation, not yet checked live" |
+| **Business Online** | Balance, statement with paging, today's activities, statement summary, currency rates; several companies, each with its own login | Balance, statement and today's activities were checked against the live bank for 1.1.0 and are unchanged. The four calls added or re-addressed in 2.0 were each run once against the live bank on 2026-12-18 |
 
 ### What it does not cover
 
@@ -146,9 +146,20 @@ What the sandbox answered on 2026-12-18, through this SDK:
 - An order request was answered **201** with `id` and the `details` and `redirect` links; with only `callback_url` and `purchase_units` in it, the order's details showed `capture` `automatic` and an expiry 15 minutes after its creation.
 - A second order request with the same `Idempotency-Key` was answered 201 with **the same order**.
 - Both save-card calls (`PUT .../cards`, `PUT .../subscriptions`) were answered **202** with a small JSON body; a second one for the same order was answered 400, "Card save request already received".
-- Every refusal was a JSON body of one key, **`{"message": "..."}`**: 400 "Order can not be refunded" for an unpaid order, 400 "Invalid order_id" for an unknown one, 404 for a saved-card call on an order with no saved card, 400 "Unable to configure payment method: bog_loan" for an installment order. The text is in `$e->bogMessage`.
+- Every refusal by the API itself was a JSON body of one key, **`{"message": "..."}`**: 400 "Order can not be refunded" for an unpaid order, 400 "Invalid order_id" for an unknown one, 404 for a saved-card call on an order with no saved card, 400 "Unable to configure payment method: bog_loan" for an installment order. The text is in `$e->bogMessage`.
+- The bank's firewall, before the API, answered **403 with an HTML page** to an order request whose `callback_url` was on `webhook.site`; other hosts passed. Such an answer is a `BogHttpException` with status 403 and no `bogMessage`.
 
-A payment by a test card, a refund, an approval, a rejection and a charge of a saved card on a paid order have not been run on the sandbox yet.
+What orders paid with the test cards showed there the same day:
+
+- A paid order is `completed`, with `code` `"100"`; one with manual capture is `blocked` until it is approved or rejected, and it too carried `"100"`, not the `200` the bank lists for a successful pre-authorization.
+- `refund()`, `confirm()` and `cancel()` were answered **202** with `key` `request_received`, a message and an `action_id`; the order's details showed the outcome at once, as a status and an entry in `actions`: `refunded_partially` then `refunded`, `partial_completed` after approving a part, and **`refunded`** after `cancel()`.
+- A second refund request with the same `Idempotency-Key` came back with the same `action_id`, and the money was refunded once.
+- A declined payment left the order `rejected`, with the response code in `code` and its wording in both `code_description` and `reject_reason`.
+- A card was saved on each of the four orders a save-card call was made for, and the order's details then showed `saved_card_type`. On the one order that had `save_card` `recurrent` in its request and no such call, the card was **not** saved, and paying by that order afterwards was answered 404. `subscription` in the request, and the field together with a call, were not tried. The payment page asked the customer nothing about saving on any of them.
+- An order made by `createWithSavedCard()` stayed `created` until the customer opened the payment page, and was paid there without typing a card. `chargeAutomatically()` was answered 201 and the new order was paid at once. The paid ones carry the parent's id in `payment_detail.parent_order_id`, and so does an automatic charge the bank refused; an order still `created` does not.
+- By the test card `4000 0000 0000 0003`, `chargeAutomatically()` was **still answered 201**: the refusal showed in the new order's details, `rejected` with code `108`. A refund of that card's payment was answered 202 and then stood in `actions` as `rejected`, code `179`.
+- After `deleteCard()` (202), paying or charging by that order, or deleting again, was answered 404.
+- Seven callbacks were received, for five orders: a payment, a declined payment, a blocked amount, a refund of a part, an approval of a part, a payment that saved a card, and the order an automatic charge made. Each was signed, and `verifyCallback()` accepted every one with the sandbox key the SDK ships and refused a body changed by one byte. Callbacks for a refused automatic charge, a full refund, a refused refund and `cancel()` were not received: those orders had no address that could be reached.
 
 ---
 
@@ -324,7 +335,7 @@ Both answer with an `ActionReceivedDto`, as a refund does. `cancel()` is for a p
 
 ### Saved cards
 
-Saving a card takes the customer's consent and one successful payment. Ask for it in the order request:
+Saving a card takes the customer's consent and one successful payment. The bank documents two ways to ask for it, and on its sandbox only the second saved a card, so use the second until you have seen the first work for you. The first is a field of the order request:
 
 ```php
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\SaveCardType;
@@ -338,14 +349,14 @@ $order = Bog::payments()->orders()->create(new CreateOrderRequestDto(
 ));
 ```
 
-The bank also documents a call of its own for each kind, made after the order request and before the customer is sent to the payment page:
+The second is a call of its own for each kind, made after the order request and before the customer is sent to the payment page:
 
 ```php
 Bog::payments()->cardCharges()->saveCardForRecurring($order->id);
 Bog::payments()->cardCharges()->saveCardForAutomatic($order->id);
 ```
 
-Both return nothing; a refusal throws `BogHttpException`. The bank's documentation does not say how these calls relate to `save_card` in the order request. Either way the card is saved only when the payment succeeds, under that order's id, the "parent order" of what follows.
+Both return nothing; a refusal throws `BogHttpException`. The bank's documentation does not say how these calls relate to `save_card` in the order request. On the sandbox a call alone saved the card, and `save_card` `recurrent` alone, on the one order tried, did not; sending both for one order was not tried, and a second save-card call for an order is refused. Whether a card was saved shows only after the payment, as `saved_card_type` in the order's details. The card is saved only when the payment succeeds, under that order's id, the "parent order" of what follows.
 
 **Pay by the saved card, the customer present.** An order request sent to the parent order; the customer goes to the payment page and confirms without typing the card:
 
@@ -393,7 +404,16 @@ try {
 }
 ```
 
-The bank documents this for an expired card: a 400 whose message is the wording of response code 105. The SDK raises the exception for a 400 whose message is, word for word, the wording of any of the bank's decline codes, in English or Georgian; every other failure is a plain `BogHttpException`. Whether the bank answers other declines this way, or reports them by callback only, has not been seen on the sandbox yet.
+The bank documents this for an expired card: a 400 whose message is the wording of response code 105. The SDK raises the exception for a 400 whose message is, word for word, the wording of any of the bank's decline codes, in English or Georgian; every other failure is a plain `BogHttpException`. The sandbox has not answered a charge this way yet.
+
+No exception does not mean the money was taken. On the sandbox the one charge the bank refused was still answered 201, and the new order turned `rejected`, with the response code in its details. Read the outcome there; the bank documents a callback for it too, which the sandbox run did not receive:
+
+```php
+$details = Bog::payments()->orders()->get($charge->id);
+
+$details->status();       // e.g. OrderStatus::REJECTED
+$details->responseCode(); // e.g. PaymentResponseCode::AUTHENTICATION_DECLINED
+```
 
 ### Split payments
 
@@ -550,7 +570,7 @@ Also under `Payments\Enums`: `ActionStatus`, `ActionType`, `ApplicationType`, `C
 
 ## Business Online
 
-Balance, statement, paging and today's activities were checked against the live bank for 1.1.0; they are asked for and read in 2.0 as they were. The SDK asks for the v2 statement and today's activities at `statement/v2/...` and `documents/v2/todayactivities/...`. Answers are read whether their keys are in PascalCase, as the live API sends them on these routes, or in camelCase, as the samples of the bank's `api/v2` pages print them.
+Balance, statement, paging and today's activities were checked against the live bank for 1.1.0; they are asked for and read in 2.0 as they were. The SDK asks for the v2 statement and today's activities at `statement/v2/...` and `documents/v2/todayactivities/...`. Answers are read whether their keys are in PascalCase, as the live API sends them on these routes, or in camelCase, as the `api/v2` routes send them.
 
 ### Rate limits
 
@@ -638,7 +658,7 @@ $records = Bog::bonline()->statement()->page(
 );
 ```
 
-A statement that can include revaluation records and today's operations. **From the bank's documentation, not yet checked live:**
+A statement that can include revaluation records and today's operations. Run once against the live bank on 2026-12-18; a `take` of 2 came back with every record of the period:
 
 ```php
 $page = Bog::bonline()->statement()->withRevaluation(
@@ -648,7 +668,7 @@ $page = Bog::bonline()->statement()->withRevaluation(
     accountNumber: 'GE00BG0000000000000001',
     includeToday: true,
     orderByDate: true,
-    take: 500,          // optional limit on the number of records
+    take: 500,          // documented as a limit on the number of records; the live bank returned them all
     revaluation: true,
 );
 ```
@@ -677,7 +697,7 @@ $summary->toArray(); // ['GlobalSummary' => [...], 'DailySummaries' => [...]], t
 
 A number or a date the answer does not hold is null.
 
-By date range, without a statement id. **From the bank's documentation, not yet checked live** (`GET api/v2/statement/summary/{account}/{currency}/{start}/{end}`); limited to one request a minute for an account and currency:
+By date range, without a statement id. Run once against the live bank on 2026-12-18 (`GET api/v2/statement/summary/{account}/{currency}/{start}/{end}`); limited to one request a minute for an account and currency:
 
 ```php
 $summary = Bog::bonline()->summary()->forPeriod('GE00BG0000000000000001', 'GEL', '2026-01-01', '2026-01-31');
@@ -746,7 +766,7 @@ $nbgRate = Bog::bonline()->currencyRates()->nbg('USD');
 $history = Bog::bonline()->currencyRates()->nbgHistory('USD', '2026-01-01', '2026-01-31');
 ```
 
-Two more, **from the bank's documentation, not yet checked live:**
+Two more, each run once against the live bank on 2026-12-18:
 
 ```php
 // every rate of a currency in one request
@@ -908,7 +928,7 @@ try {
 }
 ```
 
-Payments refuses a request with a JSON body of one key, `{"message": "..."}`; that text is `$e->bogMessage`. `$e->retryAfter` is the header's count of seconds, or the seconds until the date when the header holds an HTTP date; any other value gives null. Business Online returns `x-correlationid` on each request and recommends keeping it for its support.
+Payments refuses a request with a JSON body of one key, `{"message": "..."}`; that text is `$e->bogMessage`. An answer that is not the API's own, such as the 403 HTML page of the bank's firewall, leaves it null. `$e->retryAfter` is the header's count of seconds, or the seconds until the date when the header holds an HTTP date; any other value gives null. Business Online returns `x-correlationid` on each request and recommends keeping it for its support.
 
 ### Exception hierarchy
 
