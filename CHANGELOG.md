@@ -4,7 +4,7 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
-## [2.0.0] - Unreleased
+## [2.0.0] - 2026-12-18
 
 The package now holds what Bank of Georgia documents today. Payments was rewritten from the bank's pages, what the bank no longer offers or the package could not match to its documentation was removed, and Business Online reads answers in either key case. How to move from 1.x, with code before and after, is in [UPGRADING.md](UPGRADING.md).
 
