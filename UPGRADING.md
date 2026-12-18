@@ -1,6 +1,6 @@
 # Upgrading from 1.x to 2.0
 
-2.0 holds what Bank of Georgia documents today. Three products the bank no longer offers to call are gone, Payments was rewritten from the bank's pages, and a few Business Online values changed their type. Business Online statements, today's activities and balances are asked for and read as before; if those are all you use, sections 1, 2 and 9 are the ones to read.
+2.0 holds what Bank of Georgia documents today. Five products are gone: iPay, Installment and Billing, which the bank no longer offers to call, and the BOG-ID and Open Banking clients, which do not match what the bank documents; Payments was rewritten from the bank's pages, and a few Business Online values changed their type. Business Online statements, today's activities and balances are asked for and read as before; if those are all you use, sections 1, 2 and 9 are the ones to read.
 
 Requirements are unchanged: PHP 8.3 or newer, Laravel 12 or 13.
 
@@ -25,7 +25,7 @@ Contents:
 
 **Objects serialized by 1.x.** A DTO of this package that 1.x put in a queued job, a cache or a session does not unserialize into its 2.0 shape: `CreateOrderRequestDto`, `CreateOrderResponseDto`, `BasketItemDto`, `OrderDetailsDto`, `OrderCallbackDto`, `CurrencyRateDto` and `TodayActivityDto` all changed their properties, and the removed classes no longer exist. Let queued jobs that carry these objects finish, and clear cached ones, before the new code runs. Arrays (`->toArray()`, `->rawData`) are not affected.
 
-**A published config file.** `config/bog-sdk.php` published by 1.x keeps working. Its `ipay`, `installment` and `billing` blocks are read by nothing and may be deleted, with their `BOG_IPAY_*`, `BOG_INSTALLMENT_*` and `BOG_BILLING_*` variables. See section 10 for the one key that moved.
+**A published config file.** `config/bog-sdk.php` published by 1.x keeps working. Its `ipay`, `installment`, `billing` and `bog_id` blocks are read by nothing and may be deleted, with their `BOG_IPAY_*`, `BOG_INSTALLMENT_*`, `BOG_BILLING_*`, `BOG_ID_*` and `BOG_OB_*` variables. Of the `open_banking` block one key is still read: a file published by 1.4 holds `apple_pay_domain_association_source` there. Move it to `payments` first, then delete that block too; see section 10.
 
 ## 2. Removed products
 
@@ -38,7 +38,16 @@ Contents:
 | `Payments\Enums\BogPaymentResponseCode` | `Payments\Enums\PaymentResponseCode` for a payment's code and `Payments\Enums\ActionResponseCode` for an action's: the removed enum's meanings were not the bank's. |
 | `Bonline\Dto\AccountDto`, `Bonline\Dto\SummaryDto` | `SummaryDto` is replaced by `StatementSummaryDto` (section 9). No call of the package returned an `AccountDto`. |
 
-BOG-ID (`Bog::bogId()`) and Open Banking identity (`Bog::openBanking()->identity()`) are still in the package and unchanged. They do not match the bank's current documentation; nothing about them changes in 2.0.
+### BOG-ID and Open Banking
+
+| 1.x | What to do |
+|---|---|
+| `Bog::bogId()`, `BogId\*` (`BogIdClient`, `BogIdTokenDto`, `BogIdUserDto`, `BogIdClaim`), `BogIdException` | Nothing replaces it in this package. The bank no longer publishes its BOG-ID documentation ([archived copy](https://web.archive.org/web/20260722234305/https://api.bog.ge/docs/en/bogid/userinfo)), and the 1.x client did not match those pages: they use the realm `bog-id` and return customer data from `GET https://bogid.bog.ge/v1/customer-data`, where the client read `/userinfo` of the issuer you configured (by default the realm `bog`). Ask the bank for its current BOG-ID guide. |
+| `Bog::openBanking()`, `OpenBanking\*` (`OpenBankingClient`, `IdentityClient`, `IdentityRequestDto`, `IdentityAssuranceDto`, `Psd2Client`), `BogOpenBankingException` | Nothing replaces it in this package. The call 1.x made, `POST /identity/v1/assurance` with a client-credentials token, is not an address the bank documents. The bank's identity assurance is an OpenID Connect redirect flow with mutual TLS, described in its [Open Banking identity documentation](https://api.bog.ge/docs/en/obidentity/process). |
+
+If your application calls either of them, stay on 1.x (`composer require giorgigrdzelidze/laravel-bog-sdk:^1.4`) until it has a client of its own: 1.x and 2.0 cannot be installed side by side. The `bog_id` and `open_banking` config blocks and the `BOG_ID_*` and `BOG_OB_*` variables are read by nothing in 2.0, except the Apple Pay key described in section 10.
+
+`new BogClient(...)` takes two arguments now, `(HttpClient $http, array $config)`: the `httpFactory` argument was used by BOG-ID alone. Nothing changes if you take the client from the container or through the `Bog` facade.
 
 ## 3. Creating an order
 
@@ -385,6 +394,8 @@ BogSdkException
 ```
 
 `BogPaymentException` is gone; nothing threw it. Catch `BogHttpException` or `BogSdkException` where you caught it.
+
+`BogIdException` and `BogOpenBankingException` are gone with their clients (section 2).
 
 ### `BogPaymentDeclinedException`
 

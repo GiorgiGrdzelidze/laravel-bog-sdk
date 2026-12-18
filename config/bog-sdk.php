@@ -56,18 +56,4 @@ return [
         // downloads the bank's own (https://webstatic.bog.ge/apple-developer-merchantid-domain-association).
         'apple_pay_domain_association_source' => env('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH'),
     ],
-
-    'bog_id' => [
-        'issuer' => env('BOG_ID_ISSUER', 'https://account.bog.ge/auth/realms/bog'),
-        'client_id' => env('BOG_ID_CLIENT_ID'),
-        'client_secret' => env('BOG_ID_CLIENT_SECRET'),
-        'redirect_uri' => env('BOG_ID_REDIRECT_URI'),
-    ],
-
-    'open_banking' => [
-        'base_url' => env('BOG_OB_BASE_URL', 'https://api.bog.ge'),
-        'token_url' => env('BOG_OB_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
-        'client_id' => env('BOG_OB_CLIENT_ID'),
-        'client_secret' => env('BOG_OB_CLIENT_SECRET'),
-    ],
 ];

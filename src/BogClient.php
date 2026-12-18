@@ -4,21 +4,18 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk;
 
-use GiorgiGrdzelidze\BogSdk\BogId\BogIdClient;
 use GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient;
 use GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
-use GiorgiGrdzelidze\BogSdk\OpenBanking\OpenBankingClient;
 use GiorgiGrdzelidze\BogSdk\Payments\PaymentsClient;
 use GiorgiGrdzelidze\BogSdk\Support\SignatureVerifier;
-use Illuminate\Http\Client\Factory;
 
 /**
  * Main entry point for the BOG SDK.
  *
  * Provides lazy-loaded access to the BOG API product clients:
- * Bonline, Payments, BOG-ID, and Open Banking.
+ * Bonline and Payments.
  */
 final class BogClient
 {
@@ -29,16 +26,11 @@ final class BogClient
 
     private ?PaymentsClient $paymentsClient = null;
 
-    private ?BogIdClient $bogIdClient = null;
-
-    private ?OpenBankingClient $openBankingClient = null;
-
     /**
      * @param  array<string, mixed>  $config  Resolved bog-sdk config array.
      */
     public function __construct(
         private readonly HttpClient $http,
-        private readonly Factory $httpFactory,
         private readonly array $config,
     ) {}
 
@@ -78,30 +70,6 @@ final class BogClient
                 // a sandbox-signed callback must never pass where the live API is used
                 str_contains(strtolower((string) parse_url((string) ($this->config['payments']['base_url'] ?? ''), PHP_URL_HOST)), 'sandbox'),
             ),
-        );
-    }
-
-    /**
-     * Get the BOG-ID (OpenID Connect) client for SSO authentication.
-     *
-     * @deprecated since 1.4.0: does not match the bank's documentation. See BogIdClient.
-     */
-    public function bogId(): BogIdClient
-    {
-        return $this->bogIdClient ??= new BogIdClient(
-            $this->httpFactory,
-            (array) ($this->config['bog_id'] ?? []),
-        );
-    }
-
-    /**
-     * Get the Open Banking client for identity assurance and PSD2.
-     */
-    public function openBanking(): OpenBankingClient
-    {
-        return $this->openBankingClient ??= new OpenBankingClient(
-            $this->http,
-            rtrim((string) ($this->config['open_banking']['base_url'] ?? ''), '/'),
         );
     }
 }

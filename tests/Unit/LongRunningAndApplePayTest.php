@@ -111,7 +111,7 @@ final class LongRunningAndApplePayTest extends TestCase
         $config = require __DIR__.'/../../config/bog-sdk.php';
 
         $this->assertArrayHasKey('apple_pay_domain_association_source', $config['payments']);
-        $this->assertArrayNotHasKey('apple_pay_domain_association_source', $config['open_banking']);
+        $this->assertSame(['http', 'token_cache', 'bonline', 'payments'], array_keys($config));
     }
 
     public function test_a_config_published_by_1_4_still_gives_the_apple_pay_path(): void

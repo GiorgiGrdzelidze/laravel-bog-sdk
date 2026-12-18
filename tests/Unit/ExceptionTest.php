@@ -8,9 +8,7 @@ use GiorgiGrdzelidze\BogSdk\Exceptions\BogAuthenticationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogBonlineException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogConfigurationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogHttpException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogIdException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogInvalidSignatureException;
-use GiorgiGrdzelidze\BogSdk\Exceptions\BogOpenBankingException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentDeclinedException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogPaymentValidationException;
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogSdkException;
@@ -32,8 +30,6 @@ final class ExceptionTest extends TestCase
             new BogBonlineException('0001', 'Invalid credentials'),
             new BogPaymentDeclinedException(new BogHttpException(400), PaymentResponseCode::CARD_EXPIRED),
             new BogPaymentValidationException('test'),
-            new BogIdException('test'),
-            new BogOpenBankingException('test'),
         ];
 
         foreach ($exceptions as $e) {

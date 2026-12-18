@@ -33,15 +33,6 @@ abstract class TestCase extends OrchestraTestCase
         $app['config']->set('bog-sdk.payments.token_url', 'https://oauth2-test.bog.ge/auth/realms/bog/protocol/openid-connect/token');
         $app['config']->set('bog-sdk.payments.client_id', 'test-payments-id');
         $app['config']->set('bog-sdk.payments.client_secret', 'test-payments-secret');
-
-        $app['config']->set('bog-sdk.bog_id.issuer', 'https://account-test.bog.ge/auth/realms/bog');
-        $app['config']->set('bog-sdk.bog_id.client_id', 'test-bogid-id');
-        $app['config']->set('bog-sdk.bog_id.client_secret', 'test-bogid-secret');
-
-        $app['config']->set('bog-sdk.open_banking.base_url', 'https://api-test.bog.ge');
-        $app['config']->set('bog-sdk.open_banking.token_url', 'https://oauth2-test.bog.ge/auth/realms/bog/protocol/openid-connect/token');
-        $app['config']->set('bog-sdk.open_banking.client_id', 'test-ob-id');
-        $app['config']->set('bog-sdk.open_banking.client_secret', 'test-ob-secret');
     }
 
     /**

@@ -11,8 +11,6 @@ use Illuminate\Support\Facades\Facade;
  * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient bonline(?string $connection = null)
  * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections bonlineConnections()
  * @method static \GiorgiGrdzelidze\BogSdk\Payments\PaymentsClient payments()
- * @method static \GiorgiGrdzelidze\BogSdk\BogId\BogIdClient bogId() Deprecated since 1.4.0: see BogIdClient.
- * @method static \GiorgiGrdzelidze\BogSdk\OpenBanking\OpenBankingClient openBanking()
  *
  * Bonline connections (one per company read):
  * - Bog::bonline('second_company')->statement()->forPeriod(...)

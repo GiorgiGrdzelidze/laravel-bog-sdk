@@ -1,6 +1,6 @@
 {
     "name": "giorgigrdzelidze/laravel-bog-sdk",
-    "description": "Laravel SDK for Bank of Georgia APIs: Business Online and Payments, with BOG-ID and Open Banking clients kept from 1.x.",
+    "description": "Laravel SDK for Bank of Georgia APIs: Business Online and Payments.",
     "type": "library",
     "license": "MIT",
     "keywords": [

@@ -596,6 +596,21 @@ final class PaymentsTest extends TestCase
         }
     }
 
+    public function test_the_products_removed_in_2_0_are_gone(): void
+    {
+        foreach (['ipay', 'installment', 'billing', 'bogId', 'openBanking'] as $method) {
+            $this->assertFalse(method_exists(BogClient::class, $method), $method);
+        }
+
+        foreach (['IPay', 'Installment', 'Billing', 'BogId', 'OpenBanking'] as $folder) {
+            $this->assertDirectoryDoesNotExist(__DIR__.'/../../src/'.$folder);
+        }
+
+        foreach (['BogIPayException', 'BogInstallmentException', 'BogBillingException', 'BogIdException', 'BogOpenBankingException'] as $exception) {
+            $this->assertFileDoesNotExist(__DIR__.'/../../src/Exceptions/'.$exception.'.php');
+        }
+    }
+
     public function test_order_details_are_read_from_the_receipt_address(): void
     {
         $this->fakeBank($this->receipt());

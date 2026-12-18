@@ -10,7 +10,7 @@ A Laravel SDK for **Bank of Georgia**'s Payments and Business Online APIs, with 
 [![PHP Version](https://img.shields.io/badge/php-%3E%3D8.3-blue)](composer.json)
 [![License](https://img.shields.io/github/license/GiorgiGrdzelidze/laravel-bog-sdk)](LICENSE.md)
 
-Coming from 1.x? Read [UPGRADING.md](UPGRADING.md) first: 2.0 removes three products and changes how an order is requested.
+Coming from 1.x? Read [UPGRADING.md](UPGRADING.md) first: 2.0 removes five products (iPay, Installment, Billing, BOG-ID and Open Banking) and changes how an order is requested.
 
 ---
 
@@ -30,10 +30,7 @@ Written from [Bank of Georgia's API documentation](https://api.bog.ge/docs).
 - **Business Online** documents, transfers, document signing, file upload and deposits. The SDK reads; it moves no money.
 - **A split on pre-authorization approval.** The bank's split page mentions one; its approval page lists no such field, so `confirm()` sends the amount and the description only.
 - **Payment Gateway (Billing)**: there the bank calls your server, so there is nothing for an SDK to call.
-
-### Still in the package, not matching the bank's documentation
-
-`Bog::bogId()` (BOG-ID) and `Bog::openBanking()->identity()` (Open Banking identity) are kept from 1.x unchanged in 2.0. They do **not** match the bank's current documentation: the bank's BOG-ID uses another realm and returns customer data from another address, and its identity assurance is an OpenID Connect redirect flow with mutual TLS, not the call this package makes. Both are marked `@deprecated` in the code. See [BOG-ID and Open Banking](#bog-id-and-open-banking).
+- **BOG-ID and Open Banking.** Both clients of 1.x were removed in 2.0. The bank no longer publishes its BOG-ID documentation, and its Open Banking identity assurance is an OpenID Connect redirect flow with mutual TLS ([docs](https://api.bog.ge/docs/en/obidentity/process)), not the call 1.x made. See [UPGRADING.md](UPGRADING.md#2-removed-products).
 
 ---
 
@@ -94,21 +91,11 @@ BOG_HTTP_RETRY_SLEEP_MS=250
 BOG_TOKEN_CACHE_STORE=                   # empty = the default cache store
 BOG_TOKEN_CACHE_PREFIX=bog-sdk:token:
 BOG_TOKEN_CACHE_SAFETY_TTL=60            # seconds before a token's expiry at which it is fetched again
-
-# BOG-ID and Open Banking (kept from 1.x, see the note above)
-BOG_ID_ISSUER=https://account.bog.ge/auth/realms/bog
-BOG_ID_CLIENT_ID=
-BOG_ID_CLIENT_SECRET=
-BOG_ID_REDIRECT_URI=                     # not read by the SDK: pass it to redirectUrl() and exchangeCode()
-BOG_OB_BASE_URL=https://api.bog.ge
-BOG_OB_TOKEN_URL=https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token
-BOG_OB_CLIENT_ID=
-BOG_OB_CLIENT_SECRET=
 ```
 
 `BOG_HTTP_RETRY_TIMES` applies to reads (GET) that got no answer at all. A POST, PUT, PATCH or DELETE is never sent again by itself, and neither is a request the bank answered with an error. The one exception: any request answered 401 is sent once more with a new token.
 
-The config file has six blocks: `http`, `token_cache`, `bonline` (with `connections`), `payments`, `bog_id` and `open_banking`.
+The config file has four blocks: `http`, `token_cache`, `bonline` (with `connections`) and `payments`.
 
 ### Sandbox (Payments)
 
@@ -897,8 +884,7 @@ without credentials throws `BogAuthenticationException` on its first call, befor
 ## Error handling
 
 The SDK's own exceptions all extend `BogSdkException`. A request that gets no answer at all (a timeout, DNS, a
-refused connection) arrives as Laravel's `Illuminate\Http\Client\ConnectionException`, which Open Banking's
-`assure()` alone wraps in `BogOpenBankingException`.
+refused connection) arrives as Laravel's `Illuminate\Http\Client\ConnectionException`.
 
 ```php
 use GiorgiGrdzelidze\BogSdk\Exceptions\BogAuthenticationException;
@@ -940,9 +926,7 @@ BogSdkException (abstract)
 │   └── BogPaymentDeclinedException  a saved-card payment the bank refused outright; carries $responseCode
 ├── BogPaymentValidationException    a payment request outside the bank's documented limits; thrown before anything is sent
 ├── BogInvalidSignatureException     a callback's signature does not verify, or its body is not a JSON object
-├── BogBonlineException              part of the hierarchy, not thrown by the SDK at present
-├── BogIdException                   BOG-ID errors
-└── BogOpenBankingException          Open Banking errors
+└── BogBonlineException              part of the hierarchy, not thrown by the SDK at present
 ```
 
 `BogPaymentDeclinedException` is a `BogHttpException`: catch it first if you want to tell a decline from any other failed request. Business Online and Payments errors arrive as `BogHttpException`.
@@ -961,8 +945,7 @@ The SDK fetches and caches an OAuth2 token for each API, and for each Business O
   seconds), never for under 30 seconds. An `expires_in` that is missing, not positive or above 86400 is not believed:
   the token is then taken to live 300 seconds. The bank describes `expires_in` as seconds, and the sample on its
   token pages is a timestamp in milliseconds.
-- **On a 401** a new token is fetched and the request sent once more: Business Online, Payments and Open Banking.
-  BOG-ID returns its own tokens to you and throws `BogIdException` on a 401.
+- **On a 401** a new token is fetched and the request sent once more.
 
 ---
 
@@ -984,60 +967,6 @@ your domain and your API Public Key to ecommercemerchants@bog.ge.
 
 ---
 
-## BOG-ID and Open Banking
-
-Both clients are kept from 1.x **unchanged in 2.0** and are marked `@deprecated` in the code, because they do not match the bank's current documentation:
-
-- **BOG-ID.** The bank's BOG-ID documentation, no longer published ([archived copy](https://web.archive.org/web/20260722234305/https://api.bog.ge/docs/en/bogid/userinfo)), uses the realm `bog-id` and returns customer data from `GET https://bogid.bog.ge/v1/customer-data`. This client uses the issuer you configure (by default the realm `bog`) and reads `/userinfo`.
-- **Open Banking identity.** The bank documents no `/identity/v1/assurance` address; its identity assurance is an OpenID Connect redirect flow with mutual TLS ([docs](https://api.bog.ge/docs/en/obidentity/process)).
-
-What they do, as they did in 1.x:
-
-```php
-use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
-
-// 1. the address to send the user to
-$url = Bog::bogId()->redirectUrl(
-    scopes: [BogIdClaim::FPI->value, BogIdClaim::CI->value],
-    redirectUri: 'https://your-app.com/auth/bog/callback',
-    state: csrf_token(),
-);
-
-// 2. exchange the code for tokens, in the callback controller
-$tokens = Bog::bogId()->exchangeCode($request->code, 'https://your-app.com/auth/bog/callback');
-$tokens->accessToken;
-$tokens->idToken;
-$tokens->refreshToken;
-$tokens->expiresIn;
-
-// 3. the user's data
-$user = Bog::bogId()->userinfo($tokens->accessToken);
-$user->sub;
-$user->name;
-$user->email;
-$user->phoneNumber;
-$user->personalNumber;
-```
-
-`BogIdClaim` has the scopes `FPI`, `BPI`, `PI`, `DI`, `BI` and `CI`.
-
-```php
-use GiorgiGrdzelidze\BogSdk\OpenBanking\Identity\Dto\IdentityRequestDto;
-
-$result = Bog::openBanking()->identity()->assure(new IdentityRequestDto(
-    personalNumber: '01001012345',
-    documentNumber: 'DOC123456',
-    birthDate: '1990-01-01',
-));
-
-$result->verified;
-$result->firstName;
-$result->lastName;
-$result->confidence;
-```
-
----
-
 ## Architecture
 
 ```
@@ -1045,7 +974,6 @@ src/
 ├── Auth/
 │   ├── Dto/AccessToken.php          OAuth2 token
 │   └── TokenManager.php             tokens per API and per connection, cached
-├── BogId/                           BOG-ID client, kept from 1.x (see above)
 ├── Bonline/
 │   ├── Dto/                         Balance, CardPayment, CrossRate, CurrencyRate, DailySummary, GlobalSummary,
 │   │                                RateDetails, StatementPage, StatementSummary, TodayActivity, Transaction
@@ -1062,7 +990,6 @@ src/
 ├── Exceptions/                      see "Exception hierarchy"
 ├── Http/
 │   └── HttpClient.php               token-aware HTTP client, one more try after a 401
-├── OpenBanking/                     Open Banking identity client, kept from 1.x (see above)
 ├── Payments/
 │   ├── Dto/                         the order request (CreateOrderRequest, BasketItem, Buyer, OrderConfig, SplitPayment)
 │   │                                and the bank's answers (CreateOrderResponse, OrderDetails with its parts,
@@ -1075,7 +1002,7 @@ src/
 │   ├── BogPublicKeys.php            the bank's callback public keys, live and sandbox
 │   ├── CurrencyCode.php             GEL, USD, EUR, GBP
 │   └── SignatureVerifier.php        RSA SHA256 callback signature verification
-├── BogClient.php                    bonline, bonlineConnections, payments, bogId, openBanking
+├── BogClient.php                    bonline, bonlineConnections, payments
 ├── BogSdkServiceProvider.php        auto-discovery, config, singletons
 └── Facades/Bog.php
 ```
@@ -1084,7 +1011,7 @@ src/
 
 ## Testing
 
-The suite has **315 tests and 1905 assertions**.
+The suite has **317 tests and 1961 assertions**.
 
 CI runs it, with PHPStan and Pint, on Laravel 12 and on Laravel 13, each under PHP 8.3 and 8.4.
 

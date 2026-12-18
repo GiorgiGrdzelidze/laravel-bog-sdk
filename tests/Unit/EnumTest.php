@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
-use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionResponseCode;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionStatus;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionType;
@@ -29,12 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 final class EnumTest extends TestCase
 {
-    public function test_bog_id_claims(): void
-    {
-        // the bank's BOG-ID scope BI is birth info
-        $this->assertSame('Birth info', BogIdClaim::BI->description());
-    }
-
     public function test_payment_response_codes_follow_the_banks_list(): void
     {
         $this->assertSame(

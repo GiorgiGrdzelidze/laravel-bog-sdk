@@ -64,7 +64,6 @@ final class BogSdkServiceProvider extends ServiceProvider
         $this->app->singleton(BogClient::class, function ($app): BogClient {
             return new BogClient(
                 http: $app->make(HttpClient::class),
-                httpFactory: $app->make(Factory::class),
                 config: (array) config('bog-sdk'),
             );
         });

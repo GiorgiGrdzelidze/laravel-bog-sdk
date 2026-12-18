@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
 use GiorgiGrdzelidze\BogSdk\Auth\Dto\AccessToken;
-use GiorgiGrdzelidze\BogSdk\BogId\Dto\BogIdTokenDto;
-use GiorgiGrdzelidze\BogSdk\BogId\Dto\BogIdUserDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\BalanceDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\CurrencyRateDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\StatementPageDto;
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\TransactionDto;
-use GiorgiGrdzelidze\BogSdk\OpenBanking\Identity\Dto\IdentityAssuranceDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\BasketItemDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\BuyerDto;
 use GiorgiGrdzelidze\BogSdk\Payments\Dto\CreateOrderResponseDto;
@@ -210,33 +207,5 @@ final class DtoMappingTest extends TestCase
         $this->assertSame('EXT-1', $dto->order->externalOrderId);
         $this->assertSame(50.0, $dto->order->transferAmount);
         $this->assertSame('GEL', $dto->order->currency);
-    }
-
-    public function test_bog_id_token_dto_roundtrip(): void
-    {
-        $data = ['access_token' => 'at', 'id_token' => 'it', 'expires_in' => 300, 'refresh_token' => 'rt', 'token_type' => 'Bearer'];
-        $dto = BogIdTokenDto::fromArray($data);
-        $this->assertSame('at', $dto->accessToken);
-        $this->assertSame('it', $dto->idToken);
-        $this->assertSame($data, $dto->toArray());
-    }
-
-    public function test_bog_id_user_dto(): void
-    {
-        $data = ['sub' => 'u1', 'name' => 'Test', 'given_name' => 'T', 'family_name' => 'U', 'email' => 'e@e.com', 'email_verified' => true, 'phone_number' => '+995', 'personal_number' => '01001012345'];
-        $dto = BogIdUserDto::fromArray($data);
-        $this->assertSame('u1', $dto->sub);
-        $this->assertSame('Test', $dto->name);
-        $this->assertTrue($dto->emailVerified);
-        $this->assertSame($data, $dto->toArray());
-    }
-
-    public function test_identity_assurance_dto_roundtrip(): void
-    {
-        $data = ['verified' => true, 'first_name' => 'Test', 'last_name' => 'B', 'confidence' => 'HIGH'];
-        $dto = IdentityAssuranceDto::fromArray($data);
-        $this->assertTrue($dto->verified);
-        $this->assertSame('Test', $dto->firstName);
-        $this->assertSame($data, $dto->toArray());
     }
 }
