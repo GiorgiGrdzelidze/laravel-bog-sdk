@@ -11,11 +11,6 @@ use Illuminate\Support\Facades\Facade;
  * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineClient bonline(?string $connection = null)
  * @method static \GiorgiGrdzelidze\BogSdk\Bonline\BonlineConnections bonlineConnections()
  * @method static \GiorgiGrdzelidze\BogSdk\Payments\PaymentsClient payments()
- * @method static \GiorgiGrdzelidze\BogSdk\Billing\BillingClient billing() Deprecated since 1.4.0: see BillingClient.
- * @method static \GiorgiGrdzelidze\BogSdk\IPay\IPayClient ipay() Deprecated since 1.4.0: see IPayClient.
- * @method static \GiorgiGrdzelidze\BogSdk\Installment\InstallmentClient installment() Deprecated since 1.4.0: see InstallmentClient.
- * @method static \GiorgiGrdzelidze\BogSdk\BogId\BogIdClient bogId() Deprecated since 1.4.0: see BogIdClient.
- * @method static \GiorgiGrdzelidze\BogSdk\OpenBanking\OpenBankingClient openBanking()
  *
  * Bonline connections (one per company read):
  * - Bog::bonline('second_company')->statement()->forPeriod(...)
@@ -28,11 +23,14 @@ use Illuminate\Support\Facades\Facade;
  * - Bog::bonline()->statement()->forPeriod($from, $to, $currency, $acct)
  * - Bog::bonline()->statement()->stream($from, $to, $currency, $acct)
  * - Bog::bonline()->statement()->page($acct, $currency, $statementId, $page)
+ * - Bog::bonline()->statement()->withRevaluation($from, $to, $currency, $acct, $includeToday, $orderByDate, $take, $revaluation)
  * - Bog::bonline()->todayActivities()->get($iban, $currency)
  * - Bog::bonline()->summary()->get($iban, $currency, $statementId)
  * - Bog::bonline()->summary()->forPeriod($acct, $currency, $startDate, $endDate)
  * - Bog::bonline()->currencyRates()->commercial($currency)
  * - Bog::bonline()->currencyRates()->crossRate($sell, $buy)
+ * - Bog::bonline()->currencyRates()->crossRateV2($sell, $buy)
+ * - Bog::bonline()->currencyRates()->details($currency)
  * - Bog::bonline()->currencyRates()->nbg($currency)
  * - Bog::bonline()->currencyRates()->nbgHistory($currency, $startDate, $endDate)
  * - Bog::bonline()->currencyRates()->list($currencies)

@@ -1,0 +1,493 @@
+{
+    "refunded_in_two_steps": {
+        "order_id": "d23f1fce-58a0-44cf-afd2-732a618ce784",
+        "external_order_id": "probe-1-plain-115931",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T11:59:32.052924",
+        "zoned_create_date": "2026-12-18T07:59:32.052924Z",
+        "expire_date": "2026-12-18T13:59:32.052924",
+        "zoned_expire_date": "2026-12-18T09:59:32.052924Z",
+        "order_status": {
+            "key": "refunded",
+            "value": "Refunded"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=d23f1fce-58a0-44cf-afd2-732a618ce784",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=d23f1fce-58a0-44cf-afd2-732a618ce784"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": "672933589564",
+            "payer_identifier": "400000***0001",
+            "payment_option": "direct_debit",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": null,
+            "parent_order_id": null,
+            "code": "100",
+            "code_description": "Successful payment",
+            "pg_trx_id": "TU0YHCUUGT0ZQ692",
+            "auth_code": "246080"
+        },
+        "actions": [
+            {
+                "action_id": "e5fcd55e-0ce4-4428-bf56-3eea0bc5fa39",
+                "request_channel": "public_api",
+                "action": "partial_refund",
+                "status": "completed",
+                "action_date": "2026-12-18T12:03:30.717756",
+                "zoned_action_date": "2026-12-18T08:03:30.717756Z",
+                "amount": "0.5",
+                "code": null,
+                "code_description": null
+            },
+            {
+                "action_id": "dd68fdf4-f886-4330-9c6c-d257d0871d82",
+                "request_channel": "public_api",
+                "action": "refund",
+                "status": "completed",
+                "action_date": "2026-12-18T12:04:08.859094",
+                "zoned_action_date": "2026-12-18T08:04:08.859094Z",
+                "amount": "1.0",
+                "code": null,
+                "code_description": null
+            }
+        ],
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": null,
+        "industry": "ecommerce",
+        "capture": "automatic",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": "0.0",
+            "refund_amount": "1.5",
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-1-plain",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    },
+    "approved_in_part": {
+        "order_id": "a721b6c0-7ff0-41f4-b8b8-439700481a91",
+        "external_order_id": "probe-2-preauth-confirm-115932",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T11:59:32.194184",
+        "zoned_create_date": "2026-12-18T07:59:32.194184Z",
+        "expire_date": "2026-12-18T13:59:32.194184",
+        "zoned_expire_date": "2026-12-18T09:59:32.194184Z",
+        "order_status": {
+            "key": "partial_completed",
+            "value": "Partially completed"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=a721b6c0-7ff0-41f4-b8b8-439700481a91",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=a721b6c0-7ff0-41f4-b8b8-439700481a91"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": "432693101184",
+            "payer_identifier": "400000***0001",
+            "payment_option": "direct_debit",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": null,
+            "parent_order_id": null,
+            "code": "100",
+            "code_description": "Successful payment",
+            "pg_trx_id": "AA70OK7BOIBBWSXV",
+            "auth_code": "373567"
+        },
+        "actions": [
+            {
+                "action_id": "df4380ac-0005-4d85-acf8-6c82d0fe1858",
+                "request_channel": "public_api",
+                "action": "partial_authorize",
+                "status": "completed",
+                "action_date": "2026-12-18T12:03:31.692627",
+                "zoned_action_date": "2026-12-18T08:03:31.692627Z",
+                "amount": "1.0",
+                "code": null,
+                "code_description": null
+            }
+        ],
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": null,
+        "industry": "ecommerce",
+        "capture": "manual",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": "1.0",
+            "refund_amount": null,
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-2-preauth-confirm",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    },
+    "pre_authorization_rejected": {
+        "order_id": "7086b9b6-ebf1-4e79-8e5c-f3b11af7a2ba",
+        "external_order_id": "probe-3-preauth-cancel-115932",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T11:59:32.318567",
+        "zoned_create_date": "2026-12-18T07:59:32.318567Z",
+        "expire_date": "2026-12-18T13:59:32.318567",
+        "zoned_expire_date": "2026-12-18T09:59:32.318567Z",
+        "order_status": {
+            "key": "refunded",
+            "value": "Refunded"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=7086b9b6-ebf1-4e79-8e5c-f3b11af7a2ba",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=7086b9b6-ebf1-4e79-8e5c-f3b11af7a2ba"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": "575370458816",
+            "payer_identifier": "400000***0001",
+            "payment_option": "direct_debit",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": null,
+            "parent_order_id": null,
+            "code": "100",
+            "code_description": "Successful payment",
+            "pg_trx_id": "5N4IP7HL0VC31KJ8",
+            "auth_code": "468104"
+        },
+        "actions": [
+            {
+                "action_id": "2015d1bd-fd12-4590-bc92-1199a985ce95",
+                "request_channel": "public_api",
+                "action": "cancel_authorize",
+                "status": "completed",
+                "action_date": "2026-12-18T12:03:34.351618",
+                "zoned_action_date": "2026-12-18T08:03:34.351618Z",
+                "amount": "1.5",
+                "code": null,
+                "code_description": null
+            }
+        ],
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": null,
+        "industry": "ecommerce",
+        "capture": "manual",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": "0.0",
+            "refund_amount": "1.5",
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-3-preauth-cancel",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    },
+    "paid_by_saved_card": {
+        "order_id": "fc26dd1c-51f5-4f7a-bf45-6316afe73717",
+        "external_order_id": "probe-child-120335",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T12:03:35.334827",
+        "zoned_create_date": "2026-12-18T08:03:35.334827Z",
+        "expire_date": "2026-12-18T14:03:35.334827",
+        "zoned_expire_date": "2026-12-18T10:03:35.334827Z",
+        "order_status": {
+            "key": "completed",
+            "value": "Performed"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=fc26dd1c-51f5-4f7a-bf45-6316afe73717",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=fc26dd1c-51f5-4f7a-bf45-6316afe73717"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": "383862380655",
+            "payer_identifier": "400000***0001",
+            "payment_option": "recurrent",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": null,
+            "parent_order_id": "5fc93bb9-8d9f-4e12-ad60-4185024bec0a",
+            "code": "100",
+            "code_description": "Successful payment",
+            "pg_trx_id": "KE50H7PYM4DCEFLT",
+            "auth_code": "278604"
+        },
+        "actions": null,
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": null,
+        "industry": "ecommerce",
+        "capture": "automatic",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": "1.5",
+            "refund_amount": null,
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-child",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    },
+    "charge_refused": {
+        "order_id": "f185f7c7-2527-4309-bbd7-90d32824e932",
+        "external_order_id": "probe-auto-120355",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T12:03:55.666498",
+        "zoned_create_date": "2026-12-18T08:03:55.666498Z",
+        "expire_date": "2026-12-18T12:18:55.666498",
+        "zoned_expire_date": "2026-12-18T08:18:55.666498Z",
+        "order_status": {
+            "key": "rejected",
+            "value": "Rejected"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=ea811cbc-6542-4460-bc76-29a314c4f693",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=ea811cbc-6542-4460-bc76-29a314c4f693"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": null,
+            "payer_identifier": "400000***0003",
+            "payment_option": "subscription",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": null,
+            "parent_order_id": "ea811cbc-6542-4460-bc76-29a314c4f693",
+            "code": "108",
+            "code_description": "Authentication Declined",
+            "pg_trx_id": "JJQCKF0NTJD6BW3K",
+            "auth_code": null
+        },
+        "actions": null,
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": "Authentication Declined",
+        "industry": "ecommerce",
+        "capture": "automatic",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": null,
+            "refund_amount": null,
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-7-card-0003-automatic",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    },
+    "refund_refused": {
+        "order_id": "ea811cbc-6542-4460-bc76-29a314c4f693",
+        "external_order_id": "probe-7-card-0003-automatic-115933",
+        "client": {
+            "id": "10000",
+            "brand_ka": "არტისტა",
+            "brand_en": "Artista",
+            "url": "https://www.artista.ge"
+        },
+        "create_date": "2026-12-18T11:59:33.116821",
+        "zoned_create_date": "2026-12-18T07:59:33.116821Z",
+        "expire_date": "2026-12-18T13:59:33.116821",
+        "zoned_expire_date": "2026-12-18T09:59:33.116821Z",
+        "order_status": {
+            "key": "completed",
+            "value": "Performed"
+        },
+        "buyer": null,
+        "redirect_links": {
+            "success": "https://payment-sandbox.bog.ge/receipt?order_id=ea811cbc-6542-4460-bc76-29a314c4f693",
+            "fail": "https://payment-sandbox.bog.ge/receipt?order_id=ea811cbc-6542-4460-bc76-29a314c4f693"
+        },
+        "payment_detail": {
+            "transfer_method": {
+                "key": "card",
+                "value": "Card Payment"
+            },
+            "transaction_id": "832032241036",
+            "payer_identifier": "400000***0003",
+            "payment_option": "direct_debit",
+            "card_type": "visa",
+            "card_expiry_date": "12/30",
+            "request_account_tag": null,
+            "transfer_account_tag": null,
+            "saved_card_type": "subscription",
+            "parent_order_id": null,
+            "code": "100",
+            "code_description": "Successful payment",
+            "pg_trx_id": "I769038XLNPPWNV5",
+            "auth_code": "983272"
+        },
+        "actions": [
+            {
+                "action_id": "ed8d217c-ac31-4604-a400-3e3ebac5e869",
+                "request_channel": "public_api",
+                "action": "refund",
+                "status": "rejected",
+                "action_date": "2026-12-18T12:03:49.586008",
+                "zoned_action_date": "2026-12-18T08:03:49.586008Z",
+                "amount": "1.5",
+                "code": "179",
+                "code_description": "Unknown Response"
+            }
+        ],
+        "disputes": null,
+        "split": null,
+        "discount": null,
+        "lang": "ka",
+        "reject_reason": null,
+        "industry": "ecommerce",
+        "capture": "automatic",
+        "purchase_units": {
+            "request_amount": "1.5",
+            "transfer_amount": "1.5",
+            "refund_amount": null,
+            "currency_code": "GEL",
+            "items": [
+                {
+                    "external_item_id": "probe-7-card-0003-automatic",
+                    "unit_price": "1.5",
+                    "description": "Probe item",
+                    "quantity": "1",
+                    "unit_discount_price": "0.0",
+                    "package_code": null,
+                    "total_price": null,
+                    "vat": null,
+                    "vat_percent": null,
+                    "tin": null,
+                    "pinfl": null,
+                    "product_discount_id": null
+                }
+            ]
+        }
+    }
+}

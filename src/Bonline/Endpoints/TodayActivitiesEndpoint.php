@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Endpoints;
 
 use GiorgiGrdzelidze\BogSdk\Bonline\Dto\TodayActivityDto;
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
 use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
@@ -33,7 +34,7 @@ final class TodayActivitiesEndpoint
 
         $data = $this->http->get($this->domain, $url);
 
-        $records = array_is_list($data) ? $data : (array) ($data['Records'] ?? []);
+        $records = array_is_list($data) ? $data : (array) Keys::pick($data, 'Records', []);
 
         return array_map(
             static fn (array $record): TodayActivityDto => TodayActivityDto::fromArray($record),

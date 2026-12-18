@@ -8,6 +8,9 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
  * Bonline endpoint for bank requisites (SWIFT/BIC details).
+ *
+ * requisites/{account}/{currency} is not in the bank's documentation: neither the request nor the answer can be
+ * checked against it.
  */
 final class RequisitesEndpoint
 {
@@ -18,7 +21,7 @@ final class RequisitesEndpoint
     ) {}
 
     /**
-     * Get bank requisites/SWIFT details for an account.
+     * Get bank requisites/SWIFT details for an account. Not a documented operation of the bank.
      *
      * @param  string  $accountNumber  IBAN account number.
      * @param  string  $currency  ISO 4217 currency code.

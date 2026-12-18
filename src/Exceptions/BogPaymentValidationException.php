@@ -5,6 +5,6 @@ declare(strict_types=1);
 namespace GiorgiGrdzelidze\BogSdk\Exceptions;
 
 /**
- * Thrown when a BOG payment request fails validation.
+ * Thrown before anything is sent, when a payment request does not fit the limits the bank documents.
  */
-final class BogPaymentValidationException extends BogPaymentException {}
+final class BogPaymentValidationException extends BogSdkException {}

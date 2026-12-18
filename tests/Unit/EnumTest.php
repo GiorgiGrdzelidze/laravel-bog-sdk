@@ -4,38 +4,30 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Tests\Unit;
 
-use GiorgiGrdzelidze\BogSdk\BogId\Enums\BogIdClaim;
-use GiorgiGrdzelidze\BogSdk\Bonline\Enums\BonlineResultCode;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionResponseCode;
-use GiorgiGrdzelidze\BogSdk\Payments\Enums\BogPaymentResponseCode;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionStatus;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\ActionType;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\ApplicationType;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\CampaignCard;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\CampaignType;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\CaptureMethod;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\CardType;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\Language;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\OrderStatus;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentMethod;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentOption;
 use GiorgiGrdzelidze\BogSdk\Payments\Enums\PaymentResponseCode;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\RejectReason;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\RequestChannel;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\SaveCardType;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\SplitStatus;
+use GiorgiGrdzelidze\BogSdk\Payments\Enums\Theme;
 use GiorgiGrdzelidze\BogSdk\Support\CurrencyCode;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class EnumTest extends TestCase
 {
-    public function test_bonline_result_codes(): void
-    {
-        $this->assertSame('0', BonlineResultCode::SUCCESS->value);
-        $this->assertSame('0001', BonlineResultCode::INVALID_CREDENTIALS->value);
-        $this->assertSame('Success', BonlineResultCode::SUCCESS->description());
-        $this->assertSame('Paging cursor expired', BonlineResultCode::PAGING_CURSOR_EXPIRED->description());
-        // the bank's BOG-ID scope BI is birth info
-        $this->assertSame('Birth info', BogIdClaim::BI->description());
-    }
-
-    public function test_payment_response_codes(): void
-    {
-        $this->assertSame(100, BogPaymentResponseCode::SUCCESS->value);
-        $this->assertSame('Payment completed successfully', BogPaymentResponseCode::SUCCESS->description());
-        $this->assertSame('Insufficient funds', BogPaymentResponseCode::REJECTED_INSUFFICIENT_FUNDS->description());
-        $this->assertSame('Rate limited', BogPaymentResponseCode::RATE_LIMITED->description());
-    }
-
     public function test_payment_response_codes_follow_the_banks_list(): void
     {
         $this->assertSame(
@@ -188,6 +180,44 @@ final class EnumTest extends TestCase
     {
         $this->assertSame('automatic', CaptureMethod::AUTOMATIC->value);
         $this->assertSame('manual', CaptureMethod::MANUAL->value);
+    }
+
+    public function test_the_enums_of_the_payments_docs_hold_the_listed_values_and_no_other(): void
+    {
+        foreach ([
+            [SaveCardType::class, ['recurrent', 'subscription']],
+            [ApplicationType::class, ['web', 'mobile']],
+            [PaymentOption::class, ['direct_debit', 'recurrent', 'subscription']],
+            [CardType::class, ['amex', 'mc', 'visa']],
+            [CampaignCard::class, ['visa', 'mc', 'solo']],
+            [CampaignType::class, ['restrict', 'client_discount']],
+            [ActionType::class, ['authorize', 'partial_authorize', 'cancel_authorize', 'refund', 'partial_refund']],
+            [ActionStatus::class, ['completed', 'rejected']],
+            [RequestChannel::class, ['public_api', 'business_manager', 'support']],
+            [SplitStatus::class, ['created', 'processing', 'canceled', 'completed', 'rejected']],
+            [RejectReason::class, ['expiration', 'unknown']],
+            [Language::class, ['ka', 'en']],
+            [Theme::class, ['light', 'dark']],
+            [CaptureMethod::class, ['automatic', 'manual']],
+        ] as [$enum, $values]) {
+            $this->assertSame($values, array_column($enum::cases(), 'value'), $enum);
+        }
+    }
+
+    public function test_a_response_code_is_found_by_the_banks_wording_of_it(): void
+    {
+        $this->assertSame(PaymentResponseCode::CARD_EXPIRED, PaymentResponseCode::fromDescription('Payment declined because the card has expired'));
+        $this->assertSame(PaymentResponseCode::CARD_EXPIRED, PaymentResponseCode::fromDescription(" Payment declined because the card has expired\n"));
+        $this->assertSame(PaymentResponseCode::CARD_EXPIRED, PaymentResponseCode::fromDescription('გადახდა უარყოფილია, რადგან ბარათი ვადაგასულია'));
+
+        foreach (PaymentResponseCode::cases() as $code) {
+            $this->assertSame($code, PaymentResponseCode::fromDescription($code->description()), (string) $code->value);
+            $this->assertSame($code, PaymentResponseCode::fromDescription($code->description('ka')), (string) $code->value);
+        }
+
+        foreach ([null, '', ' ', 'Error during request', 'payment declined because the card has expired', 'Payment declined'] as $other) {
+            $this->assertNull(PaymentResponseCode::fromDescription($other), var_export($other, true));
+        }
     }
 
     public function test_currency_code_values(): void

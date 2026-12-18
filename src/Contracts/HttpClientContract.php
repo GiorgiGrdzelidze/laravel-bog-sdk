@@ -21,33 +21,37 @@ interface HttpClientContract
      * Send an authenticated POST request and return the JSON-decoded response.
      *
      * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key.
      * @return array<string, mixed>
      */
-    public function post(string $domain, string $url, array $body = []): array;
+    public function post(string $domain, string $url, array $body = [], array $headers = []): array;
 
     /**
      * Send an authenticated PUT request and return the JSON-decoded response.
      *
      * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key.
      * @return array<string, mixed>
      */
-    public function put(string $domain, string $url, array $body = []): array;
+    public function put(string $domain, string $url, array $body = [], array $headers = []): array;
 
     /**
      * Send an authenticated PATCH request and return the JSON-decoded response.
      *
      * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key.
      * @return array<string, mixed>
      */
-    public function patch(string $domain, string $url, array $body = []): array;
+    public function patch(string $domain, string $url, array $body = [], array $headers = []): array;
 
     /**
      * Send an authenticated DELETE request and return the JSON-decoded response.
      *
      * @param  array<string, mixed>  $body
+     * @param  array<string, string>  $headers  Extra request headers, e.g. Idempotency-Key.
      * @return array<string, mixed>
      */
-    public function delete(string $domain, string $url, array $body = []): array;
+    public function delete(string $domain, string $url, array $body = [], array $headers = []): array;
 
     /**
      * Send an authenticated GET request and return the raw response body as a string.

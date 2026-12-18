@@ -1,0 +1,118 @@
+{
+    "order_id": "order_id",
+    "industry": "industry",
+    "capture": "capture",
+    "external_order_id": "external_order_id",
+    "client": {
+        "id": "client.id",
+        "brand_ka": "client.brand_ka",
+        "brand_en": "client.brand_en",
+        "url": "client.url"
+    },
+    "zoned_create_date": "zoned_create_date",
+    "zoned_expire_date": "zoned_expire_date",
+    "order_status": {
+        "key": "order_status.key",
+        "value": "order_status.value"
+    },
+    "buyer": {
+        "full_name": "buyer.full_name",
+        "email": "buyer.email",
+        "phone_number": "buyer.phone_number"
+    },
+    "purchase_units": {
+        "request_amount": "101.01",
+        "transfer_amount": "102.02",
+        "refund_amount": "103.03",
+        "currency_code": "purchase_units.currency_code",
+        "items": [
+            {
+                "external_item_id": "purchase_units.items.0.external_item_id",
+                "description": "purchase_units.items.0.description",
+                "quantity": "purchase_units.items.0.quantity",
+                "unit_price": "purchase_units.items.0.unit_price",
+                "unit_discount_price": "purchase_units.items.0.unit_discount_price",
+                "vat": "purchase_units.items.0.vat",
+                "vat_percent": "purchase_units.items.0.vat_percent",
+                "total_price": "purchase_units.items.0.total_price",
+                "package_code": "purchase_units.items.0.package_code",
+                "tin": "purchase_units.items.0.tin",
+                "pinfl": "purchase_units.items.0.pinfl",
+                "product_discount_id": "purchase_units.items.0.product_discount_id"
+            },
+            {
+                "external_item_id": "purchase_units.items.1.external_item_id",
+                "description": "purchase_units.items.1.description",
+                "quantity": "purchase_units.items.1.quantity",
+                "unit_price": "purchase_units.items.1.unit_price",
+                "unit_discount_price": "purchase_units.items.1.unit_discount_price",
+                "vat": "purchase_units.items.1.vat",
+                "vat_percent": "purchase_units.items.1.vat_percent",
+                "total_price": "purchase_units.items.1.total_price",
+                "package_code": "purchase_units.items.1.package_code",
+                "tin": "purchase_units.items.1.tin",
+                "pinfl": "purchase_units.items.1.pinfl",
+                "product_discount_id": "purchase_units.items.1.product_discount_id"
+            }
+        ]
+    },
+    "redirect_links": {
+        "success": "redirect_links.success",
+        "fail": "redirect_links.fail"
+    },
+    "payment_detail": {
+        "transfer_method": {
+            "key": "payment_detail.transfer_method.key",
+            "value": "payment_detail.transfer_method.value"
+        },
+        "code": "payment_detail.code",
+        "code_description": "payment_detail.code_description",
+        "transaction_id": "payment_detail.transaction_id",
+        "payer_identifier": "payment_detail.payer_identifier",
+        "payment_option": "payment_detail.payment_option",
+        "card_type": "payment_detail.card_type",
+        "card_expiry_date": "payment_detail.card_expiry_date",
+        "request_account_tag": "payment_detail.request_account_tag",
+        "transfer_account_tag": "payment_detail.transfer_account_tag",
+        "saved_card_type": "payment_detail.saved_card_type",
+        "parent_order_id": "payment_detail.parent_order_id",
+        "auth_code": "payment_detail.auth_code"
+    },
+    "discount": {
+        "bank_discount_amount": "discount.bank_discount_amount",
+        "bank_discount_desc": "discount.bank_discount_desc",
+        "discounted_amount": "discount.discounted_amount",
+        "original_order_amount": "discount.original_order_amount",
+        "system_discount_amount": "discount.system_discount_amount",
+        "system_discount_desc": "discount.system_discount_desc"
+    },
+    "actions": [
+        {
+            "action_id": "actions.0.action_id",
+            "request_channel": "actions.0.request_channel",
+            "action": "actions.0.action",
+            "status": "actions.0.status",
+            "zoned_action_date": "actions.0.zoned_action_date",
+            "amount": "actions.0.amount",
+            "code": "actions.0.code",
+            "code_description": "actions.0.code_description"
+        },
+        {
+            "action_id": "actions.1.action_id",
+            "request_channel": "actions.1.request_channel",
+            "action": "actions.1.action",
+            "status": "actions.1.status",
+            "zoned_action_date": "actions.1.zoned_action_date",
+            "amount": "actions.1.amount",
+            "code": "actions.1.code",
+            "code_description": "actions.1.code_description"
+        }
+    ],
+    "split": {
+        "split_status": "split.split_status",
+        "currency": "split.currency",
+        "request_channel": "split.request_channel"
+    },
+    "lang": "lang",
+    "reject_reason": "reject_reason"
+}

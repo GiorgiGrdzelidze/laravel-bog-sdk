@@ -4,49 +4,48 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Dto;
 
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
+
 /**
- * Currency exchange rate DTO for commercial and NBG rates.
+ * The bank's commercial exchange rate of a currency against the Georgian lari.
  */
 final readonly class CurrencyRateDto
 {
+    /**
+     * @param  string  $currency  The currency asked for; the bank's answer does not repeat it.
+     * @param  float  $buy  The rate from the currency to lari.
+     * @param  float  $sell  The rate from lari to the currency.
+     */
     public function __construct(
-        public string $fromCurrency,
-        public string $toCurrency,
-        public float $buyRate,
-        public float $sellRate,
-        public ?float $nbgRate,
-        public ?string $date,
-        /** @var array<string, mixed> */
-        public array $rawData,
+        public string $currency,
+        public float $buy,
+        public float $sell,
     ) {}
 
     /**
-     * Create a CurrencyRateDto from the Bonline API response.
-     *
-     * Handles both PascalCase and camelCase field names.
+     * Create a CurrencyRateDto from the bank's {Sell, Buy} answer; keys are read in PascalCase or camelCase.
      *
      * @param  array<string, mixed>  $data
+     * @param  string  $currency  The currency asked for. Left empty, a Currency in the data is taken, so what toArray() gave reads back.
      */
-    public static function fromArray(array $data): self
+    public static function fromArray(array $data, string $currency = ''): self
     {
         return new self(
-            fromCurrency: (string) ($data['FromCurrency'] ?? $data['fromCurrency'] ?? $data['Currency'] ?? ''),
-            toCurrency: (string) ($data['ToCurrency'] ?? $data['toCurrency'] ?? 'GEL'),
-            buyRate: (float) ($data['BuyRate'] ?? $data['buyRate'] ?? $data['Buy'] ?? 0),
-            sellRate: (float) ($data['SellRate'] ?? $data['sellRate'] ?? $data['Sell'] ?? 0),
-            nbgRate: ($data['NbgRate'] ?? $data['nbgRate'] ?? null) !== null ? (float) ($data['NbgRate'] ?? $data['nbgRate']) : null,
-            date: $data['Date'] ?? $data['date'] ?? null,
-            rawData: $data,
+            currency: $currency !== '' ? $currency : (string) Keys::pick($data, 'Currency', ''),
+            buy: (float) Keys::pick($data, 'Buy', 0),
+            sell: (float) Keys::pick($data, 'Sell', 0),
         );
     }
 
     /**
-     * Convert the DTO back to the raw data array.
-     *
      * @return array<string, mixed>
      */
     public function toArray(): array
     {
-        return $this->rawData;
+        return [
+            'Currency' => $this->currency,
+            'Buy' => $this->buy,
+            'Sell' => $this->sell,
+        ];
     }
 }

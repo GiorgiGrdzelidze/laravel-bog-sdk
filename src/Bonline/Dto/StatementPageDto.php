@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Dto;
 
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
+
 /**
  * A single page of statement records, with pagination metadata.
  */
@@ -20,7 +22,7 @@ final readonly class StatementPageDto
     ) {}
 
     /**
-     * Create a StatementPageDto from the Bonline API response.
+     * Create a StatementPageDto from the Bonline API response, its keys in PascalCase or camelCase.
      *
      * @param  array<string, mixed>  $data
      */
@@ -28,13 +30,13 @@ final readonly class StatementPageDto
     {
         $records = array_map(
             static fn (array $record): TransactionDto => TransactionDto::fromArray($record),
-            (array) ($data['Records'] ?? []),
+            (array) Keys::pick($data, 'Records', []),
         );
 
         return new self(
-            id: (string) ($data['Id'] ?? ''),
-            count: (int) ($data['Count'] ?? 0),
-            totalCount: (int) ($data['TotalCount'] ?? 0),
+            id: (string) Keys::pick($data, 'Id', ''),
+            count: (int) Keys::pick($data, 'Count', 0),
+            totalCount: (int) Keys::pick($data, 'TotalCount', 0),
             records: $records,
         );
     }

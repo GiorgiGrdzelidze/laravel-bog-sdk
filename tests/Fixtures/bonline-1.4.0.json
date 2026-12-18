@@ -1,0 +1,1372 @@
+{
+    "transactions": {
+        "full": {
+            "answer": {
+                "EntryDate": "2026-12-01T00:00:00",
+                "EntryDocumentNumber": "1700000001",
+                "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                "EntryAmountDebit": 0,
+                "EntryAmountDebitBase": 0,
+                "EntryAmountCredit": 150.25,
+                "EntryAmountCreditBase": 150.25,
+                "EntryAmountBase": 150.25,
+                "EntryAmount": 150.25,
+                "EntryComment": "შემოსული გადარიცხვა",
+                "DocumentProductGroup": "PMD",
+                "DocumentValueDate": "2026-12-01T00:00:00",
+                "SenderDetails": {
+                    "Name": "შპს გამგზავნი",
+                    "Inn": "405000001",
+                    "AccountNumber": "GE00TB0000000000000002",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "BeneficiaryDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                },
+                "DocumentTreasuryCode": null,
+                "DocumentNomination": "ინვოისი 37",
+                "DocumentInformation": "დამატებითი ინფორმაცია",
+                "DocumentSourceAmount": 150.25,
+                "DocumentSourceCurrency": "GEL",
+                "DocumentDestinationAmount": 150.25,
+                "DocumentDestinationCurrency": "GEL",
+                "DocumentReceiveDate": "2026-12-01T10:15:27.113",
+                "DocumentRate": null,
+                "DocumentKey": 90000000001,
+                "EntryId": 80000000001,
+                "DocumentPayerName": "შპს გამგზავნი",
+                "DocumentPayerInn": "405000001",
+                "DocComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                "AuthDate": null
+            },
+            "properties": {
+                "entryDate": "2026-12-01T00:00:00",
+                "entryDocumentNumber": "1700000001",
+                "entryAccountNumber": "GE00BG0000000000000001GEL",
+                "entryAmountDebit": 0.0,
+                "entryAmountDebitBase": 0.0,
+                "entryAmountCredit": 150.25,
+                "entryAmountCreditBase": 150.25,
+                "entryAmountBase": 150.25,
+                "entryAmount": 150.25,
+                "entryComment": "შემოსული გადარიცხვა",
+                "documentProductGroup": "PMD",
+                "documentValueDate": "2026-12-01T00:00:00",
+                "senderDetails": {
+                    "Name": "შპს გამგზავნი",
+                    "Inn": "405000001",
+                    "AccountNumber": "GE00TB0000000000000002",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "beneficiaryDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                },
+                "documentTreasuryCode": null,
+                "documentNomination": "ინვოისი 37",
+                "documentInformation": "დამატებითი ინფორმაცია",
+                "documentSourceAmount": 150.25,
+                "documentSourceCurrency": "GEL",
+                "documentDestinationAmount": 150.25,
+                "documentDestinationCurrency": "GEL",
+                "documentReceiveDate": "2026-12-01T10:15:27.113",
+                "documentRate": null,
+                "documentKey": 90000000001,
+                "entryId": 80000000001,
+                "documentPayerName": "შპს გამგზავნი",
+                "documentPayerInn": "405000001",
+                "docComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                "authDate": null
+            },
+            "to_array": {
+                "EntryDate": "2026-12-01T00:00:00",
+                "EntryDocumentNumber": "1700000001",
+                "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                "EntryAmountDebit": 0.0,
+                "EntryAmountDebitBase": 0.0,
+                "EntryAmountCredit": 150.25,
+                "EntryAmountCreditBase": 150.25,
+                "EntryAmountBase": 150.25,
+                "EntryAmount": 150.25,
+                "EntryComment": "შემოსული გადარიცხვა",
+                "DocumentProductGroup": "PMD",
+                "DocumentValueDate": "2026-12-01T00:00:00",
+                "SenderDetails": {
+                    "Name": "შპს გამგზავნი",
+                    "Inn": "405000001",
+                    "AccountNumber": "GE00TB0000000000000002",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "BeneficiaryDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                },
+                "DocumentTreasuryCode": null,
+                "DocumentNomination": "ინვოისი 37",
+                "DocumentInformation": "დამატებითი ინფორმაცია",
+                "DocumentSourceAmount": 150.25,
+                "DocumentSourceCurrency": "GEL",
+                "DocumentDestinationAmount": 150.25,
+                "DocumentDestinationCurrency": "GEL",
+                "DocumentReceiveDate": "2026-12-01T10:15:27.113",
+                "DocumentRate": null,
+                "DocumentKey": 90000000001,
+                "EntryId": 80000000001,
+                "DocumentPayerName": "შპს გამგზავნი",
+                "DocumentPayerInn": "405000001",
+                "DocComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                "AuthDate": null
+            },
+            "sender_name": "შპს გამგზავნი",
+            "beneficiary_name": "შპს მიმღები",
+            "card_payment": null
+        },
+        "debit_in_foreign_currency": {
+            "answer": {
+                "EntryDate": "2026-12-02T00:00:00",
+                "EntryDocumentNumber": 4411,
+                "EntryAccountNumber": "GE00BG0000000000000001USD",
+                "EntryAmountDebit": 100,
+                "EntryAmountDebitBase": 270.5,
+                "EntryAmountCredit": 0.0,
+                "EntryAmountCreditBase": 0,
+                "EntryAmountBase": -270.5,
+                "EntryAmount": -100.0,
+                "EntryComment": "Card purchase abroad",
+                "DocumentProductGroup": "PLC",
+                "DocumentValueDate": "2026-12-02T00:00:00",
+                "SenderDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001USD",
+                    "BankCode": "BAGAGE22",
+                    "BankName": null
+                },
+                "BeneficiaryDetails": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "DocumentTreasuryCode": "101001000",
+                "DocumentNomination": "",
+                "DocumentInformation": null,
+                "DocumentSourceAmount": "100.00",
+                "DocumentSourceCurrency": "USD",
+                "DocumentDestinationAmount": 92,
+                "DocumentDestinationCurrency": "EUR",
+                "DocumentReceiveDate": "2026-12-02T03:00:00",
+                "DocumentRate": 2.705,
+                "DocumentKey": 90000000002.0,
+                "EntryId": "80000000002",
+                "DocumentPayerName": null,
+                "DocumentPayerInn": null,
+                "DocComment": "Card purchase abroad",
+                "AuthDate": "2026-11-30T21:04:11"
+            },
+            "properties": {
+                "entryDate": "2026-12-02T00:00:00",
+                "entryDocumentNumber": "4411",
+                "entryAccountNumber": "GE00BG0000000000000001USD",
+                "entryAmountDebit": 100.0,
+                "entryAmountDebitBase": 270.5,
+                "entryAmountCredit": 0.0,
+                "entryAmountCreditBase": 0.0,
+                "entryAmountBase": -270.5,
+                "entryAmount": -100.0,
+                "entryComment": "Card purchase abroad",
+                "documentProductGroup": "PLC",
+                "documentValueDate": "2026-12-02T00:00:00",
+                "senderDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001USD",
+                    "BankCode": "BAGAGE22",
+                    "BankName": null
+                },
+                "beneficiaryDetails": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "documentTreasuryCode": "101001000",
+                "documentNomination": "",
+                "documentInformation": "",
+                "documentSourceAmount": 100.0,
+                "documentSourceCurrency": "USD",
+                "documentDestinationAmount": 92.0,
+                "documentDestinationCurrency": "EUR",
+                "documentReceiveDate": "2026-12-02T03:00:00",
+                "documentRate": 2.705,
+                "documentKey": 90000000002,
+                "entryId": 80000000002,
+                "documentPayerName": "",
+                "documentPayerInn": "",
+                "docComment": "Card purchase abroad",
+                "authDate": "2026-11-30T21:04:11"
+            },
+            "to_array": {
+                "EntryDate": "2026-12-02T00:00:00",
+                "EntryDocumentNumber": "4411",
+                "EntryAccountNumber": "GE00BG0000000000000001USD",
+                "EntryAmountDebit": 100.0,
+                "EntryAmountDebitBase": 270.5,
+                "EntryAmountCredit": 0.0,
+                "EntryAmountCreditBase": 0.0,
+                "EntryAmountBase": -270.5,
+                "EntryAmount": -100.0,
+                "EntryComment": "Card purchase abroad",
+                "DocumentProductGroup": "PLC",
+                "DocumentValueDate": "2026-12-02T00:00:00",
+                "SenderDetails": {
+                    "Name": "შპს მიმღები",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001USD",
+                    "BankCode": "BAGAGE22",
+                    "BankName": null
+                },
+                "BeneficiaryDetails": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "DocumentTreasuryCode": "101001000",
+                "DocumentNomination": "",
+                "DocumentInformation": "",
+                "DocumentSourceAmount": 100.0,
+                "DocumentSourceCurrency": "USD",
+                "DocumentDestinationAmount": 92.0,
+                "DocumentDestinationCurrency": "EUR",
+                "DocumentReceiveDate": "2026-12-02T03:00:00",
+                "DocumentRate": 2.705,
+                "DocumentKey": 90000000002,
+                "EntryId": 80000000002,
+                "DocumentPayerName": "",
+                "DocumentPayerInn": "",
+                "DocComment": "Card purchase abroad",
+                "AuthDate": "2026-11-30T21:04:11"
+            },
+            "sender_name": "შპს მიმღები",
+            "beneficiary_name": "",
+            "card_payment": null
+        },
+        "card_payment": {
+            "answer": {
+                "EntryDate": "2026-12-03T00:00:00",
+                "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                "EntryAmountCredit": 49.25,
+                "EntryAmount": 49.25,
+                "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "SenderDetails": null,
+                "EntryId": 80000000003,
+                "DocumentKey": 90000000003
+            },
+            "properties": {
+                "entryDate": "2026-12-03T00:00:00",
+                "entryDocumentNumber": "",
+                "entryAccountNumber": "GE00BG0000000000000001GEL",
+                "entryAmountDebit": 0.0,
+                "entryAmountDebitBase": 0.0,
+                "entryAmountCredit": 49.25,
+                "entryAmountCreditBase": null,
+                "entryAmountBase": 0.0,
+                "entryAmount": 49.25,
+                "entryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "documentProductGroup": "",
+                "documentValueDate": "",
+                "senderDetails": [],
+                "beneficiaryDetails": [],
+                "documentTreasuryCode": null,
+                "documentNomination": "",
+                "documentInformation": "",
+                "documentSourceAmount": 0.0,
+                "documentSourceCurrency": "",
+                "documentDestinationAmount": 0.0,
+                "documentDestinationCurrency": "",
+                "documentReceiveDate": "",
+                "documentRate": null,
+                "documentKey": 90000000003,
+                "entryId": 80000000003,
+                "documentPayerName": "",
+                "documentPayerInn": "",
+                "docComment": "",
+                "authDate": null
+            },
+            "to_array": {
+                "EntryDate": "2026-12-03T00:00:00",
+                "EntryDocumentNumber": "",
+                "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                "EntryAmountDebit": 0.0,
+                "EntryAmountDebitBase": 0.0,
+                "EntryAmountCredit": 49.25,
+                "EntryAmountCreditBase": null,
+                "EntryAmountBase": 0.0,
+                "EntryAmount": 49.25,
+                "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "DocumentProductGroup": "",
+                "DocumentValueDate": "",
+                "SenderDetails": [],
+                "BeneficiaryDetails": [],
+                "DocumentTreasuryCode": null,
+                "DocumentNomination": "",
+                "DocumentInformation": "",
+                "DocumentSourceAmount": 0.0,
+                "DocumentSourceCurrency": "",
+                "DocumentDestinationAmount": 0.0,
+                "DocumentDestinationCurrency": "",
+                "DocumentReceiveDate": "",
+                "DocumentRate": null,
+                "DocumentKey": 90000000003,
+                "EntryId": 80000000003,
+                "DocumentPayerName": "",
+                "DocumentPayerInn": "",
+                "DocComment": "",
+                "AuthDate": null
+            },
+            "sender_name": "",
+            "beneficiary_name": "",
+            "card_payment": {
+                "purchased_at": "2026-02-02 11:20:00",
+                "currency": "GEL",
+                "amount": 50.0,
+                "commission": 0.75,
+                "net_amount": 49.25,
+                "terminal_id": "POS0TEST",
+                "card": "VISA, 400000***0000",
+                "auth_code": "000001",
+                "deposit_id": "POS0TESTR02",
+                "merchant": "SHOP",
+                "address": "სატესტო ქ. 1"
+            }
+        },
+        "empty": {
+            "answer": [],
+            "properties": {
+                "entryDate": "",
+                "entryDocumentNumber": "",
+                "entryAccountNumber": "",
+                "entryAmountDebit": 0.0,
+                "entryAmountDebitBase": 0.0,
+                "entryAmountCredit": 0.0,
+                "entryAmountCreditBase": null,
+                "entryAmountBase": 0.0,
+                "entryAmount": 0.0,
+                "entryComment": "",
+                "documentProductGroup": "",
+                "documentValueDate": "",
+                "senderDetails": [],
+                "beneficiaryDetails": [],
+                "documentTreasuryCode": null,
+                "documentNomination": "",
+                "documentInformation": "",
+                "documentSourceAmount": 0.0,
+                "documentSourceCurrency": "",
+                "documentDestinationAmount": 0.0,
+                "documentDestinationCurrency": "",
+                "documentReceiveDate": "",
+                "documentRate": null,
+                "documentKey": 0,
+                "entryId": 0,
+                "documentPayerName": "",
+                "documentPayerInn": "",
+                "docComment": "",
+                "authDate": null
+            },
+            "to_array": {
+                "EntryDate": "",
+                "EntryDocumentNumber": "",
+                "EntryAccountNumber": "",
+                "EntryAmountDebit": 0.0,
+                "EntryAmountDebitBase": 0.0,
+                "EntryAmountCredit": 0.0,
+                "EntryAmountCreditBase": null,
+                "EntryAmountBase": 0.0,
+                "EntryAmount": 0.0,
+                "EntryComment": "",
+                "DocumentProductGroup": "",
+                "DocumentValueDate": "",
+                "SenderDetails": [],
+                "BeneficiaryDetails": [],
+                "DocumentTreasuryCode": null,
+                "DocumentNomination": "",
+                "DocumentInformation": "",
+                "DocumentSourceAmount": 0.0,
+                "DocumentSourceCurrency": "",
+                "DocumentDestinationAmount": 0.0,
+                "DocumentDestinationCurrency": "",
+                "DocumentReceiveDate": "",
+                "DocumentRate": null,
+                "DocumentKey": 0,
+                "EntryId": 0,
+                "DocumentPayerName": "",
+                "DocumentPayerInn": "",
+                "DocComment": "",
+                "AuthDate": null
+            },
+            "sender_name": "",
+            "beneficiary_name": "",
+            "card_payment": null
+        }
+    },
+    "statement_pages": {
+        "first_page": {
+            "answer": {
+                "Id": 1000000000000001,
+                "Count": 2,
+                "TotalCount": 2893,
+                "Records": [
+                    {
+                        "EntryDate": "2026-12-01T00:00:00",
+                        "EntryDocumentNumber": "1700000001",
+                        "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                        "EntryAmountDebit": 0,
+                        "EntryAmountDebitBase": 0,
+                        "EntryAmountCredit": 150.25,
+                        "EntryAmountCreditBase": 150.25,
+                        "EntryAmountBase": 150.25,
+                        "EntryAmount": 150.25,
+                        "EntryComment": "შემოსული გადარიცხვა",
+                        "DocumentProductGroup": "PMD",
+                        "DocumentValueDate": "2026-12-01T00:00:00",
+                        "SenderDetails": {
+                            "Name": "შპს გამგზავნი",
+                            "Inn": "405000001",
+                            "AccountNumber": "GE00TB0000000000000002",
+                            "BankCode": "TBCBGE22",
+                            "BankName": "თიბისი ბანკი"
+                        },
+                        "BeneficiaryDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001GEL",
+                            "BankCode": "BAGAGE22",
+                            "BankName": "საქართველოს ბანკი"
+                        },
+                        "DocumentTreasuryCode": null,
+                        "DocumentNomination": "ინვოისი 37",
+                        "DocumentInformation": "დამატებითი ინფორმაცია",
+                        "DocumentSourceAmount": 150.25,
+                        "DocumentSourceCurrency": "GEL",
+                        "DocumentDestinationAmount": 150.25,
+                        "DocumentDestinationCurrency": "GEL",
+                        "DocumentReceiveDate": "2026-12-01T10:15:27.113",
+                        "DocumentRate": null,
+                        "DocumentKey": 90000000001,
+                        "EntryId": 80000000001,
+                        "DocumentPayerName": "შპს გამგზავნი",
+                        "DocumentPayerInn": "405000001",
+                        "DocComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                        "AuthDate": null
+                    },
+                    {
+                        "EntryDate": "2026-12-02T00:00:00",
+                        "EntryDocumentNumber": 4411,
+                        "EntryAccountNumber": "GE00BG0000000000000001USD",
+                        "EntryAmountDebit": 100,
+                        "EntryAmountDebitBase": 270.5,
+                        "EntryAmountCredit": 0.0,
+                        "EntryAmountCreditBase": 0,
+                        "EntryAmountBase": -270.5,
+                        "EntryAmount": -100.0,
+                        "EntryComment": "Card purchase abroad",
+                        "DocumentProductGroup": "PLC",
+                        "DocumentValueDate": "2026-12-02T00:00:00",
+                        "SenderDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001USD",
+                            "BankCode": "BAGAGE22",
+                            "BankName": null
+                        },
+                        "BeneficiaryDetails": {
+                            "Name": null,
+                            "Inn": null,
+                            "AccountNumber": null,
+                            "BankCode": null,
+                            "BankName": null
+                        },
+                        "DocumentTreasuryCode": "101001000",
+                        "DocumentNomination": "",
+                        "DocumentInformation": null,
+                        "DocumentSourceAmount": "100.00",
+                        "DocumentSourceCurrency": "USD",
+                        "DocumentDestinationAmount": 92,
+                        "DocumentDestinationCurrency": "EUR",
+                        "DocumentReceiveDate": "2026-12-02T03:00:00",
+                        "DocumentRate": 2.705,
+                        "DocumentKey": 90000000002.0,
+                        "EntryId": "80000000002",
+                        "DocumentPayerName": null,
+                        "DocumentPayerInn": null,
+                        "DocComment": "Card purchase abroad",
+                        "AuthDate": "2026-11-30T21:04:11"
+                    }
+                ]
+            },
+            "properties": {
+                "id": "1000000000000001",
+                "count": 2,
+                "totalCount": 2893,
+                "records": [
+                    {
+                        "entryDate": "2026-12-01T00:00:00",
+                        "entryDocumentNumber": "1700000001",
+                        "entryAccountNumber": "GE00BG0000000000000001GEL",
+                        "entryAmountDebit": 0.0,
+                        "entryAmountDebitBase": 0.0,
+                        "entryAmountCredit": 150.25,
+                        "entryAmountCreditBase": 150.25,
+                        "entryAmountBase": 150.25,
+                        "entryAmount": 150.25,
+                        "entryComment": "შემოსული გადარიცხვა",
+                        "documentProductGroup": "PMD",
+                        "documentValueDate": "2026-12-01T00:00:00",
+                        "senderDetails": {
+                            "Name": "შპს გამგზავნი",
+                            "Inn": "405000001",
+                            "AccountNumber": "GE00TB0000000000000002",
+                            "BankCode": "TBCBGE22",
+                            "BankName": "თიბისი ბანკი"
+                        },
+                        "beneficiaryDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001GEL",
+                            "BankCode": "BAGAGE22",
+                            "BankName": "საქართველოს ბანკი"
+                        },
+                        "documentTreasuryCode": null,
+                        "documentNomination": "ინვოისი 37",
+                        "documentInformation": "დამატებითი ინფორმაცია",
+                        "documentSourceAmount": 150.25,
+                        "documentSourceCurrency": "GEL",
+                        "documentDestinationAmount": 150.25,
+                        "documentDestinationCurrency": "GEL",
+                        "documentReceiveDate": "2026-12-01T10:15:27.113",
+                        "documentRate": null,
+                        "documentKey": 90000000001,
+                        "entryId": 80000000001,
+                        "documentPayerName": "შპს გამგზავნი",
+                        "documentPayerInn": "405000001",
+                        "docComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                        "authDate": null
+                    },
+                    {
+                        "entryDate": "2026-12-02T00:00:00",
+                        "entryDocumentNumber": "4411",
+                        "entryAccountNumber": "GE00BG0000000000000001USD",
+                        "entryAmountDebit": 100.0,
+                        "entryAmountDebitBase": 270.5,
+                        "entryAmountCredit": 0.0,
+                        "entryAmountCreditBase": 0.0,
+                        "entryAmountBase": -270.5,
+                        "entryAmount": -100.0,
+                        "entryComment": "Card purchase abroad",
+                        "documentProductGroup": "PLC",
+                        "documentValueDate": "2026-12-02T00:00:00",
+                        "senderDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001USD",
+                            "BankCode": "BAGAGE22",
+                            "BankName": null
+                        },
+                        "beneficiaryDetails": {
+                            "Name": null,
+                            "Inn": null,
+                            "AccountNumber": null,
+                            "BankCode": null,
+                            "BankName": null
+                        },
+                        "documentTreasuryCode": "101001000",
+                        "documentNomination": "",
+                        "documentInformation": "",
+                        "documentSourceAmount": 100.0,
+                        "documentSourceCurrency": "USD",
+                        "documentDestinationAmount": 92.0,
+                        "documentDestinationCurrency": "EUR",
+                        "documentReceiveDate": "2026-12-02T03:00:00",
+                        "documentRate": 2.705,
+                        "documentKey": 90000000002,
+                        "entryId": 80000000002,
+                        "documentPayerName": "",
+                        "documentPayerInn": "",
+                        "docComment": "Card purchase abroad",
+                        "authDate": "2026-11-30T21:04:11"
+                    }
+                ]
+            },
+            "to_array": {
+                "Id": "1000000000000001",
+                "Count": 2,
+                "TotalCount": 2893,
+                "Records": [
+                    {
+                        "EntryDate": "2026-12-01T00:00:00",
+                        "EntryDocumentNumber": "1700000001",
+                        "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                        "EntryAmountDebit": 0.0,
+                        "EntryAmountDebitBase": 0.0,
+                        "EntryAmountCredit": 150.25,
+                        "EntryAmountCreditBase": 150.25,
+                        "EntryAmountBase": 150.25,
+                        "EntryAmount": 150.25,
+                        "EntryComment": "შემოსული გადარიცხვა",
+                        "DocumentProductGroup": "PMD",
+                        "DocumentValueDate": "2026-12-01T00:00:00",
+                        "SenderDetails": {
+                            "Name": "შპს გამგზავნი",
+                            "Inn": "405000001",
+                            "AccountNumber": "GE00TB0000000000000002",
+                            "BankCode": "TBCBGE22",
+                            "BankName": "თიბისი ბანკი"
+                        },
+                        "BeneficiaryDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001GEL",
+                            "BankCode": "BAGAGE22",
+                            "BankName": "საქართველოს ბანკი"
+                        },
+                        "DocumentTreasuryCode": null,
+                        "DocumentNomination": "ინვოისი 37",
+                        "DocumentInformation": "დამატებითი ინფორმაცია",
+                        "DocumentSourceAmount": 150.25,
+                        "DocumentSourceCurrency": "GEL",
+                        "DocumentDestinationAmount": 150.25,
+                        "DocumentDestinationCurrency": "GEL",
+                        "DocumentReceiveDate": "2026-12-01T10:15:27.113",
+                        "DocumentRate": null,
+                        "DocumentKey": 90000000001,
+                        "EntryId": 80000000001,
+                        "DocumentPayerName": "შპს გამგზავნი",
+                        "DocumentPayerInn": "405000001",
+                        "DocComment": "შემოსული გადარიცხვა; ინვოისი 37",
+                        "AuthDate": null
+                    },
+                    {
+                        "EntryDate": "2026-12-02T00:00:00",
+                        "EntryDocumentNumber": "4411",
+                        "EntryAccountNumber": "GE00BG0000000000000001USD",
+                        "EntryAmountDebit": 100.0,
+                        "EntryAmountDebitBase": 270.5,
+                        "EntryAmountCredit": 0.0,
+                        "EntryAmountCreditBase": 0.0,
+                        "EntryAmountBase": -270.5,
+                        "EntryAmount": -100.0,
+                        "EntryComment": "Card purchase abroad",
+                        "DocumentProductGroup": "PLC",
+                        "DocumentValueDate": "2026-12-02T00:00:00",
+                        "SenderDetails": {
+                            "Name": "შპს მიმღები",
+                            "Inn": "405000000",
+                            "AccountNumber": "GE00BG0000000000000001USD",
+                            "BankCode": "BAGAGE22",
+                            "BankName": null
+                        },
+                        "BeneficiaryDetails": {
+                            "Name": null,
+                            "Inn": null,
+                            "AccountNumber": null,
+                            "BankCode": null,
+                            "BankName": null
+                        },
+                        "DocumentTreasuryCode": "101001000",
+                        "DocumentNomination": "",
+                        "DocumentInformation": "",
+                        "DocumentSourceAmount": 100.0,
+                        "DocumentSourceCurrency": "USD",
+                        "DocumentDestinationAmount": 92.0,
+                        "DocumentDestinationCurrency": "EUR",
+                        "DocumentReceiveDate": "2026-12-02T03:00:00",
+                        "DocumentRate": 2.705,
+                        "DocumentKey": 90000000002,
+                        "EntryId": 80000000002,
+                        "DocumentPayerName": "",
+                        "DocumentPayerInn": "",
+                        "DocComment": "Card purchase abroad",
+                        "AuthDate": "2026-11-30T21:04:11"
+                    }
+                ]
+            }
+        },
+        "no_records": {
+            "answer": {
+                "Id": 7,
+                "Count": 0,
+                "TotalCount": 0,
+                "Records": []
+            },
+            "properties": {
+                "id": "7",
+                "count": 0,
+                "totalCount": 0,
+                "records": []
+            },
+            "to_array": {
+                "Id": "7",
+                "Count": 0,
+                "TotalCount": 0,
+                "Records": []
+            }
+        },
+        "without_total_count": {
+            "answer": {
+                "Id": "12",
+                "Count": 1,
+                "Records": [
+                    {
+                        "EntryDate": "2026-12-03T00:00:00",
+                        "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                        "EntryAmountCredit": 49.25,
+                        "EntryAmount": 49.25,
+                        "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                        "SenderDetails": null,
+                        "EntryId": 80000000003,
+                        "DocumentKey": 90000000003
+                    }
+                ]
+            },
+            "properties": {
+                "id": "12",
+                "count": 1,
+                "totalCount": 0,
+                "records": [
+                    {
+                        "entryDate": "2026-12-03T00:00:00",
+                        "entryDocumentNumber": "",
+                        "entryAccountNumber": "GE00BG0000000000000001GEL",
+                        "entryAmountDebit": 0.0,
+                        "entryAmountDebitBase": 0.0,
+                        "entryAmountCredit": 49.25,
+                        "entryAmountCreditBase": null,
+                        "entryAmountBase": 0.0,
+                        "entryAmount": 49.25,
+                        "entryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                        "documentProductGroup": "",
+                        "documentValueDate": "",
+                        "senderDetails": [],
+                        "beneficiaryDetails": [],
+                        "documentTreasuryCode": null,
+                        "documentNomination": "",
+                        "documentInformation": "",
+                        "documentSourceAmount": 0.0,
+                        "documentSourceCurrency": "",
+                        "documentDestinationAmount": 0.0,
+                        "documentDestinationCurrency": "",
+                        "documentReceiveDate": "",
+                        "documentRate": null,
+                        "documentKey": 90000000003,
+                        "entryId": 80000000003,
+                        "documentPayerName": "",
+                        "documentPayerInn": "",
+                        "docComment": "",
+                        "authDate": null
+                    }
+                ]
+            },
+            "to_array": {
+                "Id": "12",
+                "Count": 1,
+                "TotalCount": 0,
+                "Records": [
+                    {
+                        "EntryDate": "2026-12-03T00:00:00",
+                        "EntryDocumentNumber": "",
+                        "EntryAccountNumber": "GE00BG0000000000000001GEL",
+                        "EntryAmountDebit": 0.0,
+                        "EntryAmountDebitBase": 0.0,
+                        "EntryAmountCredit": 49.25,
+                        "EntryAmountCreditBase": null,
+                        "EntryAmountBase": 0.0,
+                        "EntryAmount": 49.25,
+                        "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                        "DocumentProductGroup": "",
+                        "DocumentValueDate": "",
+                        "SenderDetails": [],
+                        "BeneficiaryDetails": [],
+                        "DocumentTreasuryCode": null,
+                        "DocumentNomination": "",
+                        "DocumentInformation": "",
+                        "DocumentSourceAmount": 0.0,
+                        "DocumentSourceCurrency": "",
+                        "DocumentDestinationAmount": 0.0,
+                        "DocumentDestinationCurrency": "",
+                        "DocumentReceiveDate": "",
+                        "DocumentRate": null,
+                        "DocumentKey": 90000000003,
+                        "EntryId": 80000000003,
+                        "DocumentPayerName": "",
+                        "DocumentPayerInn": "",
+                        "DocComment": "",
+                        "AuthDate": null
+                    }
+                ]
+            }
+        },
+        "empty": {
+            "answer": [],
+            "properties": {
+                "id": "",
+                "count": 0,
+                "totalCount": 0,
+                "records": []
+            },
+            "to_array": {
+                "Id": "",
+                "Count": 0,
+                "TotalCount": 0,
+                "Records": []
+            }
+        }
+    },
+    "today_activities": {
+        "card_payment": {
+            "answer": {
+                "Id": 900000000001,
+                "DocKey": 800000000001,
+                "DocNo": "700000000001",
+                "PostDate": "2026-12-18T00:00:00",
+                "ValueDate": "0001-01-01T00:00:00",
+                "EntryType": "TRN",
+                "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "EntryCommentEn": "Payment",
+                "Nomination": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "Credit": 49.25,
+                "Debit": 0,
+                "Amount": 49.25,
+                "AmountBase": 49.25,
+                "PayerName": "შპს მაღაზია",
+                "PayerInn": "405000000",
+                "Sender": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "Beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                }
+            },
+            "properties": {
+                "id": 900000000001,
+                "docKey": 800000000001,
+                "docNo": "700000000001",
+                "postDate": "2026-12-18T00:00:00",
+                "valueDate": null,
+                "entryType": "TRN",
+                "entryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "nomination": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "credit": 49.25,
+                "debit": 0.0,
+                "amount": 49.25,
+                "amountBase": 49.25,
+                "payerName": "შპს მაღაზია",
+                "payerInn": "405000000",
+                "sender": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                },
+                "rawData": {
+                    "Id": 900000000001,
+                    "DocKey": 800000000001,
+                    "DocNo": "700000000001",
+                    "PostDate": "2026-12-18T00:00:00",
+                    "ValueDate": "0001-01-01T00:00:00",
+                    "EntryType": "TRN",
+                    "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                    "EntryCommentEn": "Payment",
+                    "Nomination": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                    "Credit": 49.25,
+                    "Debit": 0,
+                    "Amount": 49.25,
+                    "AmountBase": 49.25,
+                    "PayerName": "შპს მაღაზია",
+                    "PayerInn": "405000000",
+                    "Sender": {
+                        "Name": null,
+                        "Inn": null,
+                        "AccountNumber": null,
+                        "BankCode": null,
+                        "BankName": null
+                    },
+                    "Beneficiary": {
+                        "Name": "შპს მაღაზია",
+                        "Inn": "405000000",
+                        "AccountNumber": "GE00BG0000000000000001GEL",
+                        "BankCode": "BAGAGE22",
+                        "BankName": "საქართველოს ბანკი"
+                    }
+                }
+            },
+            "to_array": {
+                "Id": 900000000001,
+                "DocKey": 800000000001,
+                "DocNo": "700000000001",
+                "PostDate": "2026-12-18T00:00:00",
+                "ValueDate": "0001-01-01T00:00:00",
+                "EntryType": "TRN",
+                "EntryComment": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "EntryCommentEn": "Payment",
+                "Nomination": "გადახდა - თარიღი: 02/02/2026 11:20:00; თანხა:GEL 50.00; საკომისიო: GEL 0.75; ბარათი: VISA, 400000***0000; კოდი: 000001; ტერმინალის ID: POS0TEST; დეპოზ:POS0TESTR02; SHOP;  ID:; მისამართი: სატესტო ქ. 1",
+                "Credit": 49.25,
+                "Debit": 0,
+                "Amount": 49.25,
+                "AmountBase": 49.25,
+                "PayerName": "შპს მაღაზია",
+                "PayerInn": "405000000",
+                "Sender": {
+                    "Name": null,
+                    "Inn": null,
+                    "AccountNumber": null,
+                    "BankCode": null,
+                    "BankName": null
+                },
+                "Beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                }
+            },
+            "card_payment": {
+                "purchased_at": "2026-02-02 11:20:00",
+                "currency": "GEL",
+                "amount": 50.0,
+                "commission": 0.75,
+                "net_amount": 49.25,
+                "terminal_id": "POS0TEST",
+                "card": "VISA, 400000***0000",
+                "auth_code": "000001",
+                "deposit_id": "POS0TESTR02",
+                "merchant": "SHOP",
+                "address": "სატესტო ქ. 1"
+            }
+        },
+        "incoming_transfer": {
+            "answer": {
+                "Id": 900000000002,
+                "DocKey": 800000000002,
+                "DocNo": "ONL-55",
+                "PostDate": "2026-12-18T00:00:00",
+                "ValueDate": "2026-12-18T00:00:00",
+                "EntryType": "PMD",
+                "EntryComment": "შემოსული გადარიცხვა",
+                "EntryCommentEn": "Incoming transfer",
+                "Nomination": "ORDER #3500",
+                "Credit": 81,
+                "Debit": 0,
+                "Amount": 81,
+                "AmountBase": 81,
+                "PayerName": "გიორგი მაგალითი",
+                "PayerInn": "01000000000",
+                "Sender": {
+                    "Name": "გიორგი მაგალითი",
+                    "Inn": "01000000000",
+                    "AccountNumber": "GE00TB0000000000000009",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "Beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                }
+            },
+            "properties": {
+                "id": 900000000002,
+                "docKey": 800000000002,
+                "docNo": "ONL-55",
+                "postDate": "2026-12-18T00:00:00",
+                "valueDate": "2026-12-18T00:00:00",
+                "entryType": "PMD",
+                "entryComment": "შემოსული გადარიცხვა",
+                "nomination": "ORDER #3500",
+                "credit": 81.0,
+                "debit": 0.0,
+                "amount": 81.0,
+                "amountBase": 81.0,
+                "payerName": "გიორგი მაგალითი",
+                "payerInn": "01000000000",
+                "sender": {
+                    "Name": "გიორგი მაგალითი",
+                    "Inn": "01000000000",
+                    "AccountNumber": "GE00TB0000000000000009",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                },
+                "rawData": {
+                    "Id": 900000000002,
+                    "DocKey": 800000000002,
+                    "DocNo": "ONL-55",
+                    "PostDate": "2026-12-18T00:00:00",
+                    "ValueDate": "2026-12-18T00:00:00",
+                    "EntryType": "PMD",
+                    "EntryComment": "შემოსული გადარიცხვა",
+                    "EntryCommentEn": "Incoming transfer",
+                    "Nomination": "ORDER #3500",
+                    "Credit": 81,
+                    "Debit": 0,
+                    "Amount": 81,
+                    "AmountBase": 81,
+                    "PayerName": "გიორგი მაგალითი",
+                    "PayerInn": "01000000000",
+                    "Sender": {
+                        "Name": "გიორგი მაგალითი",
+                        "Inn": "01000000000",
+                        "AccountNumber": "GE00TB0000000000000009",
+                        "BankCode": "TBCBGE22",
+                        "BankName": "თიბისი ბანკი"
+                    },
+                    "Beneficiary": {
+                        "Name": "შპს მაღაზია",
+                        "Inn": "405000000",
+                        "AccountNumber": "GE00BG0000000000000001GEL",
+                        "BankCode": "BAGAGE22",
+                        "BankName": "საქართველოს ბანკი"
+                    }
+                }
+            },
+            "to_array": {
+                "Id": 900000000002,
+                "DocKey": 800000000002,
+                "DocNo": "ONL-55",
+                "PostDate": "2026-12-18T00:00:00",
+                "ValueDate": "2026-12-18T00:00:00",
+                "EntryType": "PMD",
+                "EntryComment": "შემოსული გადარიცხვა",
+                "EntryCommentEn": "Incoming transfer",
+                "Nomination": "ORDER #3500",
+                "Credit": 81,
+                "Debit": 0,
+                "Amount": 81,
+                "AmountBase": 81,
+                "PayerName": "გიორგი მაგალითი",
+                "PayerInn": "01000000000",
+                "Sender": {
+                    "Name": "გიორგი მაგალითი",
+                    "Inn": "01000000000",
+                    "AccountNumber": "GE00TB0000000000000009",
+                    "BankCode": "TBCBGE22",
+                    "BankName": "თიბისი ბანკი"
+                },
+                "Beneficiary": {
+                    "Name": "შპს მაღაზია",
+                    "Inn": "405000000",
+                    "AccountNumber": "GE00BG0000000000000001GEL",
+                    "BankCode": "BAGAGE22",
+                    "BankName": "საქართველოს ბანკი"
+                }
+            },
+            "card_payment": null
+        },
+        "fee_with_few_fields": {
+            "answer": {
+                "Id": 5,
+                "EntryType": "COM",
+                "Nomination": "საკომისიო",
+                "Credit": 0,
+                "Debit": 12.5,
+                "Amount": -12.5,
+                "Sender": null
+            },
+            "properties": {
+                "id": 5,
+                "docKey": 0,
+                "docNo": "",
+                "postDate": "",
+                "valueDate": null,
+                "entryType": "COM",
+                "entryComment": "",
+                "nomination": "საკომისიო",
+                "credit": 0.0,
+                "debit": 12.5,
+                "amount": -12.5,
+                "amountBase": 0.0,
+                "payerName": "",
+                "payerInn": "",
+                "sender": [],
+                "beneficiary": [],
+                "rawData": {
+                    "Id": 5,
+                    "EntryType": "COM",
+                    "Nomination": "საკომისიო",
+                    "Credit": 0,
+                    "Debit": 12.5,
+                    "Amount": -12.5,
+                    "Sender": null
+                }
+            },
+            "to_array": {
+                "Id": 5,
+                "EntryType": "COM",
+                "Nomination": "საკომისიო",
+                "Credit": 0,
+                "Debit": 12.5,
+                "Amount": -12.5,
+                "Sender": null
+            },
+            "card_payment": null
+        },
+        "a_field_the_sdk_does_not_know": {
+            "answer": {
+                "Id": "6",
+                "DocKey": "7",
+                "Credit": "3.10",
+                "SomethingNew": {
+                    "Inner": 1
+                },
+                "ValueDate": ""
+            },
+            "properties": {
+                "id": 6,
+                "docKey": 7,
+                "docNo": "",
+                "postDate": "",
+                "valueDate": null,
+                "entryType": "",
+                "entryComment": "",
+                "nomination": "",
+                "credit": 3.1,
+                "debit": 0.0,
+                "amount": 0.0,
+                "amountBase": 0.0,
+                "payerName": "",
+                "payerInn": "",
+                "sender": [],
+                "beneficiary": [],
+                "rawData": {
+                    "Id": "6",
+                    "DocKey": "7",
+                    "Credit": "3.10",
+                    "SomethingNew": {
+                        "Inner": 1
+                    },
+                    "ValueDate": ""
+                }
+            },
+            "to_array": {
+                "Id": "6",
+                "DocKey": "7",
+                "Credit": "3.10",
+                "SomethingNew": {
+                    "Inner": 1
+                },
+                "ValueDate": ""
+            },
+            "card_payment": null
+        },
+        "empty": {
+            "answer": [],
+            "properties": {
+                "id": 0,
+                "docKey": 0,
+                "docNo": "",
+                "postDate": "",
+                "valueDate": null,
+                "entryType": "",
+                "entryComment": "",
+                "nomination": "",
+                "credit": 0.0,
+                "debit": 0.0,
+                "amount": 0.0,
+                "amountBase": 0.0,
+                "payerName": "",
+                "payerInn": "",
+                "sender": [],
+                "beneficiary": [],
+                "rawData": []
+            },
+            "to_array": {
+                "Id": 0,
+                "DocKey": 0,
+                "DocNo": "",
+                "PostDate": "",
+                "ValueDate": null,
+                "EntryType": "",
+                "EntryComment": "",
+                "Nomination": "",
+                "Credit": 0.0,
+                "Debit": 0.0,
+                "Amount": 0.0,
+                "AmountBase": 0.0,
+                "PayerName": "",
+                "PayerInn": "",
+                "Sender": [],
+                "Beneficiary": []
+            },
+            "card_payment": null
+        }
+    },
+    "balances": {
+        "as_the_bank_answers": {
+            "answer": {
+                "AccountKey": 12345678901,
+                "AvailableBalance": 900.0,
+                "CurrentBalance": 1000.5,
+                "StatementBalance": null
+            },
+            "properties": {
+                "accountNumber": "GE00BG0000000000000001",
+                "currency": "GEL",
+                "availableBalance": 900.0,
+                "currentBalance": 1000.5,
+                "blockedAmount": 100.5,
+                "accountKey": 12345678901,
+                "statementBalance": null
+            },
+            "to_array": {
+                "AccountNumber": "GE00BG0000000000000001",
+                "Currency": "GEL",
+                "AccountKey": 12345678901,
+                "AvailableBalance": 900.0,
+                "CurrentBalance": 1000.5,
+                "BlockedAmount": 100.5,
+                "StatementBalance": null
+            }
+        },
+        "with_statement_balance": {
+            "answer": {
+                "AccountKey": 7,
+                "AvailableBalance": 1000,
+                "CurrentBalance": 1000,
+                "StatementBalance": 950.5
+            },
+            "properties": {
+                "accountNumber": "GE00BG0000000000000001",
+                "currency": "GEL",
+                "availableBalance": 1000.0,
+                "currentBalance": 1000.0,
+                "blockedAmount": 0.0,
+                "accountKey": 7,
+                "statementBalance": 950.5
+            },
+            "to_array": {
+                "AccountNumber": "GE00BG0000000000000001",
+                "Currency": "GEL",
+                "AccountKey": 7,
+                "AvailableBalance": 1000.0,
+                "CurrentBalance": 1000.0,
+                "BlockedAmount": 0.0,
+                "StatementBalance": 950.5
+            }
+        },
+        "available_above_current": {
+            "answer": {
+                "AvailableBalance": 10.0,
+                "CurrentBalance": 4.0
+            },
+            "properties": {
+                "accountNumber": "GE00BG0000000000000001",
+                "currency": "GEL",
+                "availableBalance": 10.0,
+                "currentBalance": 4.0,
+                "blockedAmount": 0.0,
+                "accountKey": null,
+                "statementBalance": null
+            },
+            "to_array": {
+                "AccountNumber": "GE00BG0000000000000001",
+                "Currency": "GEL",
+                "AccountKey": null,
+                "AvailableBalance": 10.0,
+                "CurrentBalance": 4.0,
+                "BlockedAmount": 0.0,
+                "StatementBalance": null
+            }
+        },
+        "the_sdks_own_array": {
+            "answer": {
+                "AccountNumber": "GE00",
+                "Currency": "USD",
+                "AccountKey": 42,
+                "AvailableBalance": 500.0,
+                "CurrentBalance": 500.0,
+                "BlockedAmount": 3.0,
+                "StatementBalance": null
+            },
+            "properties": {
+                "accountNumber": "GE00",
+                "currency": "USD",
+                "availableBalance": 500.0,
+                "currentBalance": 500.0,
+                "blockedAmount": 3.0,
+                "accountKey": 42,
+                "statementBalance": null
+            },
+            "to_array": {
+                "AccountNumber": "GE00",
+                "Currency": "USD",
+                "AccountKey": 42,
+                "AvailableBalance": 500.0,
+                "CurrentBalance": 500.0,
+                "BlockedAmount": 3.0,
+                "StatementBalance": null
+            }
+        },
+        "empty": {
+            "answer": [],
+            "properties": {
+                "accountNumber": "GE00BG0000000000000001",
+                "currency": "GEL",
+                "availableBalance": 0.0,
+                "currentBalance": 0.0,
+                "blockedAmount": 0.0,
+                "accountKey": null,
+                "statementBalance": null
+            },
+            "to_array": {
+                "AccountNumber": "GE00BG0000000000000001",
+                "Currency": "GEL",
+                "AccountKey": null,
+                "AvailableBalance": 0.0,
+                "CurrentBalance": 0.0,
+                "BlockedAmount": 0.0,
+                "StatementBalance": null
+            }
+        }
+    }
+}

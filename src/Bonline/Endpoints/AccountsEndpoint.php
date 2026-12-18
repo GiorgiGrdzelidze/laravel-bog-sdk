@@ -8,6 +8,8 @@ use GiorgiGrdzelidze\BogSdk\Http\HttpClient;
 
 /**
  * Bonline accounts endpoint for INN verification.
+ *
+ * accounts/checkInn is not in the bank's documentation: neither the request nor the answer can be checked against it.
  */
 final class AccountsEndpoint
 {
@@ -18,7 +20,7 @@ final class AccountsEndpoint
     ) {}
 
     /**
-     * Check an INN (identification/tax number) against BOG records.
+     * Check an INN (identification/tax number) against BOG records. Not a documented operation of the bank.
      *
      * @return array<string, mixed>
      */

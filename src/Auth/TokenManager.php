@@ -27,6 +27,15 @@ final class TokenManager
     /** How long a token read from the shared cache is held in this process before the cache is asked again. */
     private const RECHECK_SECONDS = 30;
 
+    /** The longest lifetime, in seconds, that expires_in is believed for. */
+    private const LONGEST_LIFETIME = 86400;
+
+    /** The lifetime, in seconds, a token is given when expires_in says nothing usable. */
+    private const UNKNOWN_LIFETIME = 300;
+
+    /** A token is never cached for less than this many seconds. */
+    private const SHORTEST_TTL = 30;
+
     /**
      * Tokens held in this process, each until it is due to be fetched again: a long-running worker does not keep
      * one past its expiry.
@@ -73,12 +82,24 @@ final class TokenManager
 
         $accessToken = $this->fetch($domain);
         $safetyTtl = (int) ($this->config['token_cache']['safety_ttl'] ?? 60);
-        $ttl = max($accessToken->expiresIn - $safetyTtl, 30);
+        $ttl = max($this->lifetime($accessToken) - $safetyTtl, self::SHORTEST_TTL);
 
         $this->cache->put($key, $accessToken->accessToken, $ttl);
         $this->runtimeCache[$domain] = ['token' => $accessToken->accessToken, 'until' => $now + $ttl];
 
         return $accessToken->accessToken;
+    }
+
+    /**
+     * The seconds a token is taken to live. The bank describes expires_in as a number of seconds, yet the sample on
+     * its token pages is a timestamp in milliseconds (1634719923245): a value that cannot be a lifetime, or none at
+     * all, is not believed, and the token is fetched again soon.
+     */
+    private function lifetime(AccessToken $token): int
+    {
+        return $token->expiresIn > 0 && $token->expiresIn <= self::LONGEST_LIFETIME
+            ? $token->expiresIn
+            : self::UNKNOWN_LIFETIME;
     }
 
     /**

@@ -52,45 +52,6 @@ return [
         // the host of base_url above contains "sandbox" (as BOG_PAYMENTS_ENV=sandbox sets it), the live one otherwise.
         // The bank's two environments sign with different keys.
         'callback_public_key_path' => env('BOG_PAYMENTS_CALLBACK_KEY_PATH'),
-    ],
-
-    'billing' => [
-        'base_url' => env('BOG_BILLING_BASE_URL', 'https://api.bog.ge/billing/v1'),
-        'token_url' => env('BOG_BILLING_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
-        'auth_type' => env('BOG_BILLING_AUTH', 'oauth2'),
-        'api_key' => env('BOG_BILLING_API_KEY'),
-        'hmac_secret' => env('BOG_BILLING_HMAC_SECRET'),
-        'client_id' => env('BOG_BILLING_CLIENT_ID'),
-        'client_secret' => env('BOG_BILLING_CLIENT_SECRET'),
-    ],
-
-    'ipay' => [
-        'base_url' => env('BOG_IPAY_BASE_URL', 'https://ipay.ge/opay/api/v1'),
-        'token_url' => env('BOG_IPAY_TOKEN_URL', 'https://ipay.ge/opay/api/v1/oauth2/token'),
-        'client_id' => env('BOG_IPAY_CLIENT_ID'),
-        'client_secret' => env('BOG_IPAY_CLIENT_SECRET'),
-    ],
-
-    'installment' => [
-        'base_url' => env('BOG_INSTALLMENT_BASE_URL', 'https://api.bog.ge/installment/v1'),
-        'token_url' => env('BOG_INSTALLMENT_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
-        'client_id' => env('BOG_INSTALLMENT_CLIENT_ID'),
-        'client_secret' => env('BOG_INSTALLMENT_CLIENT_SECRET'),
-        'shop_id' => env('BOG_INSTALLMENT_SHOP_ID'),
-    ],
-
-    'bog_id' => [
-        'issuer' => env('BOG_ID_ISSUER', 'https://account.bog.ge/auth/realms/bog'),
-        'client_id' => env('BOG_ID_CLIENT_ID'),
-        'client_secret' => env('BOG_ID_CLIENT_SECRET'),
-        'redirect_uri' => env('BOG_ID_REDIRECT_URI'),
-    ],
-
-    'open_banking' => [
-        'base_url' => env('BOG_OB_BASE_URL', 'https://api.bog.ge'),
-        'token_url' => env('BOG_OB_TOKEN_URL', 'https://oauth2.bog.ge/auth/realms/bog/protocol/openid-connect/token'),
-        'client_id' => env('BOG_OB_CLIENT_ID'),
-        'client_secret' => env('BOG_OB_CLIENT_SECRET'),
         // A local copy of the Apple Pay domain association file. Left empty, bog-sdk:publish-apple-domain-association
         // downloads the bank's own (https://webstatic.bog.ge/apple-developer-merchantid-domain-association).
         'apple_pay_domain_association_source' => env('BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH'),

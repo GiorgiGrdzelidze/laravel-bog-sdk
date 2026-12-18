@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace GiorgiGrdzelidze\BogSdk\Bonline\Dto;
 
+use GiorgiGrdzelidze\BogSdk\Bonline\Support\Keys;
+
 /**
  * Account balance information DTO.
+ *
+ * The bank documents AvailableBalance, CurrentBalance and StatementBalance. AccountKey comes in the live answer
+ * without being documented, and the blocked amount is the SDK's own: current minus available.
  */
 final readonly class BalanceDto
 {
@@ -23,23 +28,24 @@ final readonly class BalanceDto
      * Create a BalanceDto from the Bonline API response.
      *
      * Bonline answers with AccountKey, AvailableBalance, CurrentBalance and StatementBalance only,
-     * so the account and currency come from the request and the blocked amount is derived.
+     * so the account and currency come from the request and the blocked amount is derived. Keys are read in
+     * PascalCase or camelCase.
      *
      * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data, string $accountNumber = '', string $currency = ''): self
     {
-        $available = (float) ($data['AvailableBalance'] ?? 0);
-        $current = (float) ($data['CurrentBalance'] ?? 0);
+        $available = (float) Keys::pick($data, 'AvailableBalance', 0);
+        $current = (float) Keys::pick($data, 'CurrentBalance', 0);
 
         return new self(
-            accountNumber: (string) ($data['AccountNumber'] ?? $accountNumber),
-            currency: (string) ($data['Currency'] ?? $currency),
+            accountNumber: (string) Keys::pick($data, 'AccountNumber', $accountNumber),
+            currency: (string) Keys::pick($data, 'Currency', $currency),
             availableBalance: $available,
             currentBalance: $current,
-            blockedAmount: isset($data['BlockedAmount']) ? (float) $data['BlockedAmount'] : round(max(0.0, $current - $available), 2),
-            accountKey: isset($data['AccountKey']) ? (int) $data['AccountKey'] : null,
-            statementBalance: isset($data['StatementBalance']) ? (float) $data['StatementBalance'] : null,
+            blockedAmount: Keys::pick($data, 'BlockedAmount') !== null ? (float) Keys::pick($data, 'BlockedAmount') : round(max(0.0, $current - $available), 2),
+            accountKey: Keys::pick($data, 'AccountKey') !== null ? (int) Keys::pick($data, 'AccountKey') : null,
+            statementBalance: Keys::pick($data, 'StatementBalance') !== null ? (float) Keys::pick($data, 'StatementBalance') : null,
         );
     }
 

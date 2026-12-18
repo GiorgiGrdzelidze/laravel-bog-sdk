@@ -4,6 +4,82 @@ All notable changes to `laravel-bog-sdk` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - 2026-12-18
+
+The package now holds what Bank of Georgia documents today. Payments was rewritten from the bank's pages, what the bank no longer offers or the package could not match to its documentation was removed, and Business Online reads answers in either key case. How to move from 1.x, with code before and after, is in [UPGRADING.md](UPGRADING.md).
+
+Checked against the bank's documentation and, for Payments, against its sandbox on 2026-12-18. There an order request was answered 201, also with only `callback_url` and `purchase_units`, with `save_card`, with manual capture and a ttl, with a split, and with a basket item that has no description and a quantity of 1.5. The unpaid order's payment details were read, both save-card calls were answered 202, a repeated `Idempotency-Key` returned the same order, and every refusal by the API itself came as `{"message": "..."}`. On orders paid there with the bank's test cards, a partial and a full refund, an approval of a part, a rejection, a payment and a charge by a saved card and its deletion were run, a repeated `Idempotency-Key` on a refund returned the same action, and seven callbacks were verified with the shipped sandbox key; the README lists what was seen. The new Business Online reads (`details()`, `crossRateV2()`, `summary()->forPeriod()`, `statement()->withRevaluation()`) were each run once against the live bank the same day: all four answered 200 with the keys the documentation's samples show, and a `take` of 2 came back with every record of the period.
+
+### Removed
+- **Breaking:** iPay: `Bog::ipay()`, every class under `IPay\`, `BogIPayException`, the `ipay` config block and the `BOG_IPAY_*` variables. The bank: "Ipay integration is no longer available" ([docs](https://api.bog.ge/docs/en/ipay/introduction)); orders go through Payments.
+- **Breaking:** Installment: `Bog::installment()`, every class under `Installment\`, `Support\InstallmentRules`, `BogInstallmentException`, the `installment` config block and the `BOG_INSTALLMENT_*` variables. The bank marks every page of that API deprecated; an installment is a Payments method now, `bog_loan` or `bnpl` with `config.loan` (`OrderConfigDto::$loanType`, `$loanMonth`).
+- **Breaking:** Billing: `Bog::billing()`, `BillingClient`, every class under `Billing\`, `BogBillingException`, the `billing` config block and the `BOG_BILLING_*` variables. The bank's Billing (Payment Gateway) is the bank calling the service provider's server; there is no bank API for a provider to call.
+- **Breaking:** BOG-ID: `Bog::bogId()`, `BogIdClient`, every class under `BogId\` (`BogIdTokenDto`, `BogIdUserDto`, `BogIdClaim`), `BogIdException`, the `bog_id` config block and the `BOG_ID_*` variables. The bank no longer publishes its BOG-ID documentation, and the client did not match the last pages it published.
+- **Breaking:** Open Banking: `Bog::openBanking()`, `OpenBankingClient`, `IdentityClient`, every class under `OpenBanking\` (`IdentityRequestDto`, `IdentityAssuranceDto`, the empty `Psd2Client`), `BogOpenBankingException`, the `open_banking` config block and the `BOG_OB_*` variables. The bank documents no `/identity/v1/assurance` address; its identity assurance is an OpenID Connect redirect flow with mutual TLS ([docs](https://api.bog.ge/docs/en/obidentity/process)), which the package does not implement.
+- **Breaking:** the `httpFactory` parameter of `BogClient`'s constructor, which only `BogIdClient` used: it is `new BogClient(HttpClient $http, array $config)` now. Code that takes the client from the container or the facade is not affected.
+- **Breaking:** Business Online: `Bonline\Dto\AccountDto` and `Bonline\Dto\SummaryDto` (the summary is a `StatementSummaryDto` now), and `Bonline\Enums\BonlineResultCode`, whose codes were not the bank's.
+- **Breaking:** `payments()->splitPayment()`, `SplitPaymentEndpoint` and `SplitAccountDto`: the bank has no split endpoint. A split is part of the order request: `OrderConfigDto::$splitPayments` with `SplitPaymentDto`.
+- **Breaking:** `payments()->googlePay()` and `GooglePayEndpoint`: the Google Pay token goes in the order request, `OrderConfigDto::$googlePayToken` with `$googlePayExternal`.
+- **Breaking:** `cardCharges()->charge()` and `cardCharges()->subscription()`: replaced by `orders()->createWithSavedCard()` and `cardCharges()->chargeAutomatically()`, the two calls the bank documents.
+- **Breaking:** `applePay()->complete()`: replaced by `applePay()->accept()`.
+- **Breaking:** `BogPaymentResponseCode` (deprecated since 1.2.0): use `PaymentResponseCode` and `ActionResponseCode`.
+- **Breaking:** `BogPaymentException`. It was never thrown; its two children stay, each with a new parent.
+- **Breaking:** `CreateOrderRequestDto::$saveCardToDate`: the bank documents no such field.
+- **Breaking:** `OrderDetailsDto::$totalAmount`, `$rrn` and `$cardMask` (now `$payerIdentifier`). The names the bank does not document are no longer read: a top-level `body` wrapper, `id`, `purchase_units.total_amount`, `purchase_units.currency`, `payment_detail.payment_method`, `card_mask`, `request_rrn`, `rrn`.
+- **Breaking:** the flat properties of `OrderCallbackDto` and its `responseCode()`: `statusKey`, `externalOrderId`, `totalAmount`, `currency`, `requestAmount`, `transferAmount`, `code`, `codeDescription`, `rejectReason`, `transactionId`, `authCode`, `cardType`, `paymentOption`, `capture`, `actions`. They are on `$callback->order`.
+
+### Changed
+- **Breaking:** `CreateOrderRequestDto`: the constructor's parameters are in a new order, `(callbackUrl, totalAmount, basket, externalOrderId, currency, successUrl, failUrl, paymentMethods, ttl, buyer, capture, saveCard, config, deliveryAmount, totalDiscountAmount, applicationType)`, and only the first three are required. Calls with named arguments keep working; positional ones do not.
+- **Breaking:** `payment_method` is no longer `['card']` unless asked for. Left empty it is not sent, and the bank then offers every method the business has activated. For cards only, pass `paymentMethods: ['card']`.
+- **Breaking:** `ttl` and `capture` are not sent unless given, where 1.x always sent `15` and `automatic`. On the sandbox an order created without them was captured automatically and expired 15 minutes after it was created. `externalOrderId` and `currency` are optional too and left out when null.
+- **Breaking:** `saveCard` is a `SaveCardType` (`RECURRENT` or `SUBSCRIPTION`) or null, sent as the bank's `save_card` string; a bool is a `TypeError`.
+- **Breaking:** an order request is checked when it is built: `new CreateOrderRequestDto(...)` throws `BogPaymentValidationException` for a callback address that is not https, an empty basket, a basket entry that is not a `BasketItemDto`, a ttl outside 2 to 1440, a capture that is not `automatic` or `manual`, or an empty payment method. `BasketItemDto` throws for an empty product id or a quantity below 1, `SplitPaymentDto` and `OrderConfigDto` for a split outside the bank's limits. Nothing is sent.
+- **Breaking:** `CreateOrderRequestDto::toArray()` lists its keys in another order (`redirect_urls` and `buyer` now come before `payment_method`, `ttl` and `capture`) and leaves out what was not given. `config` takes an `OrderConfigDto` or an array.
+- **Breaking:** `BasketItemDto`: `description` is nullable and left out of the request when null or empty (it was sent as `""`); `quantity` is `int|float`, and `fromArray()` keeps a fraction also when the quantity is written as text (`"1.500"`). Nine optional fields of the bank's basket item were added after `unitPrice`.
+- **Breaking:** `orders()->refund()`, `cancel()` and `confirm()` return an `ActionReceivedDto` where they returned an array. It reads like the array in `$answer['action_id']`, `foreach`, `count()`, `json_encode()` and `collect()`; it is not one to `is_array()`, an `(array)` cast, the `array_*` functions, `empty()`, `==` or an `array` type hint. `->rawData` and `->toArray()` are the array.
+- **Breaking:** `cardCharges()->deleteCard()` returns nothing where it returned an array, and takes an optional `idempotencyKey`.
+- **Breaking:** `OrderDetailsDto`: `actions` is a list of `OrderActionDto`, not of arrays; the constructor's parameters are in a new order, so build one with `fromArray()` or named arguments.
+- **Breaking:** `OrderCallbackDto` is `id`, `rawData`, `event`, `zonedRequestTime` and `order`, an `OrderDetailsDto` of the callback's `body`. A callback without a `body` names no order (`id === ''`): the top level is no longer read as the order.
+- **Breaking:** `verifyCallback()` refuses a correctly signed body that is a JSON list, an empty one included, as it refuses any body that is not a JSON object; the message of that `BogInvalidSignatureException` is now "Callback body is not a JSON object." for every such body, text that is not JSON among them.
+- **Breaking:** `BogPaymentDeclinedException` extends `BogHttpException` and is built from one: `new BogPaymentDeclinedException(BogHttpException $answer, PaymentResponseCode $responseCode)`. `$responseCode` is a `PaymentResponseCode` where it was a string, and `$responseDescription` is gone (`$e->responseCode->description()`, `$e->bogMessage`). It is thrown now, by `orders()->createWithSavedCard()` and `cardCharges()->chargeAutomatically()` alone, when the bank answers 400 with the wording of one of its decline codes.
+- **Breaking:** `BogPaymentValidationException` extends `BogSdkException` directly and has the plain exception constructor; its `$responseCode` and `$responseDescription` are gone. It is thrown now, before anything is sent.
+- **Breaking:** `orders()->create()` throws `BogPaymentValidationException` for a `language` other than `ka` or `en` and a `theme` other than `light` or `dark`; 1.x sent any string. Both also take the `Language` and `Theme` enums.
+- **Breaking:** `HttpClientContract::post()`, `put()`, `patch()` and `delete()` take a fourth parameter, `array $headers = []`. An implementation of your own must add it.
+- **Breaking:** the Apple Pay file's path moved from `bog-sdk.open_banking.apple_pay_domain_association_source` to `bog-sdk.payments.apple_pay_domain_association_source`; the variable is still `BOG_APPLE_PAY_DOMAIN_ASSOCIATION_PATH`. A config file published by 1.4 (old key, in the `open_banking` block it still holds) or earlier (no key) still works.
+- **Breaking:** `summary()->get()` and `summary()->forPeriod()` return a `StatementSummaryDto` (`->globalSummary`, `->dailySummaries`) where they returned an array; `toArray()` gives the PascalCase shape 1.x returned, whichever case the bank answered in.
+- **Breaking:** `summary()->forPeriod()` asks the address the bank documents, `api/v2/statement/summary/{account}/{currency}/{start}/{end}`, where it asked `api/statement/v2/summary/...`. Run once against the live bank on 2026-12-18.
+- **Breaking:** `CurrencyRateDto` is `currency`, `buy` and `sell`: `buyRate` and `sellRate` were renamed, `fromCurrency`, `toCurrency`, `nbgRate`, `date` and `rawData` are gone, and `toArray()` gives `Currency`, `Buy`, `Sell`. Only the `Buy` and `Sell` the bank documents are read.
+- **Breaking:** `CreateOrderResponseDto::toArray()` has `status` and `accept_url` besides its three keys, so a comparison with the 1.x array no longer holds.
+- Token lifetime: an `expires_in` that is missing, not positive or above 86400 is not believed, and the token is cached for 300 seconds less the safety margin (240 by default, never under 30). The bank describes `expires_in` as seconds and prints a millisecond timestamp as its sample; its sandbox sent 300. A missing `expires_in` used to give 30 seconds.
+- Business Online answers are read in PascalCase and in camelCase, the case of the bank's `api/v2` samples: statements, pages, today's activities, balances, summaries and rates. Where an answer holds a key in both cases, the PascalCase value is taken unless it is null. Statement, today's activities and balance requests are sent as before, and a PascalCase answer gives what 1.4.0 gave.
+- `TodayActivityDto::toArray()` gives the record with PascalCase keys whichever case it came in, the keys inside `Sender` and `Beneficiary` too; `rawData` is the record as received.
+- `BogHttpException` is no longer `final`.
+
+### Added
+- `orders()->createWithSavedCard()`: an order the customer pays by a card saved earlier, `POST /ecommerce/orders/{parent_order_id}`.
+- `cardCharges()->saveCardForRecurring()` and `saveCardForAutomatic()` (`PUT /orders/{order_id}/cards` and `/subscriptions`), and `cardCharges()->chargeAutomatically()` (`POST /ecommerce/orders/{parent_order_id}/subscribe`).
+- `applePay()->accept()`: `POST /ecommerce/orders/{order_id}/payment` with the `apple_pay_token`, answered as an `ApplePayPaymentDto`.
+- `OrderConfigDto` for the order request's `config`: loan, campaign, Google Pay, Apple Pay, account tag, split payments, and `extra` for anything else; `SplitPaymentDto` for one part of a split.
+- `CreateOrderRequestDto::$applicationType`, and on `BasketItemDto` `unitDiscountPrice`, `vat`, `vatPercent`, `totalPrice`, `image`, `packageCode`, `tin`, `pinfl` and `productDiscountId`.
+- The whole of the bank's payment details on `OrderDetailsDto`: `statusValue`, `industry`, `zonedCreateDate`, `zonedExpireDate`, `lang`, `client` (`OrderClientDto`), `buyer` (`OrderBuyerDto`), `purchaseUnits` (`PurchaseUnitsDto` with `PurchaseItemDto`), `redirectLinks` (`RedirectLinksDto`), `paymentDetail` (`PaymentDetailDto`), `discount` (`OrderDiscountDto`), `split` (`OrderSplitDto`) and `actions` (`OrderActionDto`). Text values stay the bank's strings; `status()`, `captureMethod()`, `language()`, `rejection()` and `responseCode()` give the enum case, or null for a value the bank does not list.
+- `CreateOrderResponseDto::$status`, `$orderDetails`, `$applePayResult`, `$acceptUrl` and `$rawData`, for Google Pay and Apple Pay from the business's own page.
+- `ActionReceivedDto` with `key`, `message`, `actionId` and `rawData`; it is `ArrayAccess` (read only), `IteratorAggregate`, `Countable`, `JsonSerializable` and Laravel's `Arrayable` over the bank's answer.
+- Enums: `ActionStatus`, `ActionType`, `ApplicationType`, `CampaignCard`, `CampaignType`, `CardType`, `Language`, `PaymentOption`, `RejectReason`, `RequestChannel`, `SaveCardType`, `SplitStatus`, `Theme`.
+- `PaymentResponseCode::fromDescription()`: the code whose English or Georgian wording is exactly the text given.
+- `idempotencyKey` on every call whose page documents the header: the saved-card calls, the automatic charge, `deleteCard()` and `applePay()->accept()`, besides the four that had it.
+- `BogHttpException::$bogMessage` (the `message` of the bank's JSON error body), `$retryAfter` (the seconds of a 429's `Retry-After`, given as a count or as an HTTP date; anything else is null) and `$correlationId` (the `x-correlationid` header).
+- Business Online, from the bank's documentation, each run once against the live bank on 2026-12-18: `currencyRates()->details()` (`RateDetailsDto`), `currencyRates()->crossRateV2()` (`CrossRateDto`) and `statement()->withRevaluation()`.
+- `StatementSummaryDto`, `GlobalSummaryDto` and `DailySummaryDto`; a number or date the answer does not hold is null, not 0.
+- `TodayActivityDto::$entryCommentEn`.
+- CI runs the suite, PHPStan and Pint on Laravel 12 and on Laravel 13, each under PHP 8.3 and 8.4; `orchestra/testbench` `^11.0` is allowed beside `^10.0` for development. Until now Laravel 13 was allowed and never tested.
+
+### Fixed
+- The saved-card, split, Apple Pay and Google Pay calls of 1.x went to addresses the bank does not have; the calls that replace them are the documented ones.
+- `save_card` was sent as `true`, with a `save_card_to_date` the bank does not document; it is the bank's `recurrent` or `subscription` now.
+
+### Upgrading
+- See [UPGRADING.md](UPGRADING.md): every break above with code before and after, and what to check in queues, caches and a published config file.
+
 ## [1.4.0] - 2026-12-16
 
 ### Added

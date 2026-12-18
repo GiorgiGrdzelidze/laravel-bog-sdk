@@ -316,4 +316,55 @@ final class HttpClientTest extends TestCase
 
         $this->assertSame(2, $attempts, 'an idempotent GET should retry on a connection failure (retry_times attempts)');
     }
+
+    public function test_a_429_reaches_the_caller_with_the_seconds_to_wait_and_is_not_tried_again(): void
+    {
+        $this->app['config']->set('bog-sdk.http.retry_times', 2);
+        Http::fake([
+            'account-test.bog.ge/*' => Http::response(['access_token' => 't', 'expires_in' => 3600, 'token_type' => 'Bearer']),
+            'api-test.businessonline.ge/api/*' => Http::response('', 429, ['Retry-After' => '42', 'x-correlationid' => 'req-7']),
+        ]);
+        $client = $this->app->make(HttpClient::class);
+
+        foreach (['get', 'getRaw', 'post'] as $verb) {
+            try {
+                $client->{$verb}('bonline', 'https://api-test.businessonline.ge/api/'.$verb);
+                $this->fail('no error');
+            } catch (BogHttpException $e) {
+                $this->assertSame(429, $e->status, $verb);
+                $this->assertSame(42, $e->retryAfter, $verb);
+                $this->assertSame('req-7', $e->correlationId, $verb);
+            }
+            $this->assertCount(1, Http::recorded(fn ($r) => str_ends_with($r->url(), '/api/'.$verb)), $verb);
+        }
+    }
+
+    public function test_an_error_answer_reaches_the_caller_with_the_banks_message(): void
+    {
+        $this->fakeTokenAndApi('api-test.businessonline.ge/api/test', ['message' => 'File extension is not allowed'], 400);
+
+        try {
+            $this->app->make(HttpClient::class)->post('bonline', 'https://api-test.businessonline.ge/api/test', ['a' => 1]);
+            $this->fail('no error');
+        } catch (BogHttpException $e) {
+            $this->assertSame('File extension is not allowed', $e->bogMessage);
+            $this->assertNull($e->retryAfter);
+        }
+    }
+
+    public function test_the_contract_takes_extra_headers_on_every_writing_verb(): void
+    {
+        $this->fakeTokenAndApi('api-test.businessonline.ge/api/test', ['ok' => true]);
+        $client = $this->app->make(HttpClient::class);
+        $send = static fn (HttpClientContract $http, string $verb): array => $http->{$verb}('bonline', 'https://api-test.businessonline.ge/api/test', ['a' => 1], ['Idempotency-Key' => 'key-'.$verb]);
+
+        foreach (['post', 'put', 'patch', 'delete'] as $verb) {
+            $parameters = (new \ReflectionMethod(HttpClientContract::class, $verb))->getParameters();
+            $this->assertSame(['domain', 'url', 'body', 'headers'], array_map(fn (\ReflectionParameter $p): string => $p->getName(), $parameters), $verb);
+            $this->assertSame([], $parameters[3]->getDefaultValue(), $verb);
+
+            $send($client, $verb);
+            Http::assertSent(fn ($r) => $r->method() === strtoupper($verb) && $r->header('Idempotency-Key') === ['key-'.$verb]);
+        }
+    }
 }

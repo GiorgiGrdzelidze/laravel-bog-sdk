@@ -43,44 +43,6 @@ final class BonlineConnectionsTest extends TestCase
     }
 
     /**
-     * Runs the callback with these environment variables set the three ways Laravel reads them, and puts every one
-     * of them back as it was afterwards, whatever the shell running the tests has exported.
-     *
-     * @param  array<string, string|null>  $variables  null unsets a variable
-     */
-    private function withEnvironment(array $variables, callable $callback): mixed
-    {
-        $saved = [];
-        foreach ($variables as $key => $value) {
-            $saved[$key] = [getenv($key), $_ENV[$key] ?? null, $_SERVER[$key] ?? null, array_key_exists($key, $_ENV), array_key_exists($key, $_SERVER)];
-            if ($value === null) {
-                putenv($key);
-                unset($_ENV[$key], $_SERVER[$key]);
-            } else {
-                putenv("{$key}={$value}");
-                $_ENV[$key] = $_SERVER[$key] = $value;
-            }
-        }
-        try {
-            return $callback();
-        } finally {
-            foreach ($saved as $key => [$env, $envArray, $server, $inEnv, $inServer]) {
-                $env === false ? putenv($key) : putenv("{$key}={$env}");
-                if ($inEnv) {
-                    $_ENV[$key] = $envArray;
-                } else {
-                    unset($_ENV[$key]);
-                }
-                if ($inServer) {
-                    $_SERVER[$key] = $server;
-                } else {
-                    unset($_SERVER[$key]);
-                }
-            }
-        }
-    }
-
-    /**
      * @param  array<string, array<string, mixed>>  $connections
      */
     private function connections(array $connections): void
