@@ -68,6 +68,7 @@ Checked against the bank's documentation and, for Payments, against its sandbox 
 - Business Online, from the bank's documentation and not yet checked live: `currencyRates()->details()` (`RateDetailsDto`), `currencyRates()->crossRateV2()` (`CrossRateDto`) and `statement()->withRevaluation()`.
 - `StatementSummaryDto`, `GlobalSummaryDto` and `DailySummaryDto`; a number or date the answer does not hold is null, not 0.
 - `TodayActivityDto::$entryCommentEn`.
+- CI runs the suite, PHPStan and Pint on Laravel 12 and on Laravel 13, each under PHP 8.3 and 8.4; `orchestra/testbench` `^11.0` is allowed beside `^10.0` for development. Until now Laravel 13 was allowed and never tested.
 
 ### Fixed
 - The saved-card, split, Apple Pay and Google Pay calls of 1.x went to addresses the bank does not have; the calls that replace them are the documented ones.

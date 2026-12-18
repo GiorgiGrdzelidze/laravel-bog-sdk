@@ -1066,6 +1066,8 @@ src/
 
 The suite has **315 tests and 1905 assertions**.
 
+CI runs it, with PHPStan and Pint, on Laravel 12 and on Laravel 13, each under PHP 8.3 and 8.4.
+
 ```bash
 # tests
 composer test
